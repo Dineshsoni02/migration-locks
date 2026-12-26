@@ -110,6 +110,7 @@ statement runs at two table sizes, and a safer way has to pass the same test.
   size is a straight line through two points. If a statement reads two tables, a row of each counts
   the same.
 - For a statement that can't run in a transaction, the longest wait is from a single run.
+- A lock of less than a millisecond can be missed if the computer has few processors.
 - Deadlocks, and locks on single rows under real traffic, aren't tested.
 - Only extensions that come with the official Postgres image can be loaded, and no data from a dump.
 - It never connects to a real database, knows only Postgres and has no user accounts. The page only
