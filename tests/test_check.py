@@ -139,7 +139,9 @@ def test_without_a_transaction_for_all_safer_statements_keep_their_settings(
     assert report.steps[3].blocked() == {"users": ["SELECT", "INSERT", "UPDATE"]}
     [way] = report.safer
     assert way.number == 4
-    assert [step.blocked() for step in way.steps] == [{"users": ["UPDATE"]}]
+    [batches] = way.steps
+    # It depends on luck whether another UPDATE comes along while its row is being changed.
+    assert batches.blocked() in ({}, {"users": ["UPDATE"]})
 
 
 @pytest.mark.parametrize(

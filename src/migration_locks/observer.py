@@ -22,6 +22,9 @@ _TRIES = 4
 # At first there is no pause between two looks, so they are 0.1 to 0.3 ms apart. The shortest
 # pause of pg_sleep takes about 2 ms, and some statements hold their locks for less than that.
 # A longer time between two looks is reported in a row without a session.
+#
+# Sessions that write to the same table can meet at an "extend" lock. It only lasts while Postgres
+# adds a page to the table, so a wait for it says nothing about the statement.
 _SETUP = """
 CREATE TABLE IF NOT EXISTS watching (active boolean NOT NULL);
 TRUNCATE watching;
@@ -46,7 +49,8 @@ BEGIN
                    l.granted, l.waitstart, extract(epoch FROM clock_timestamp())::float8
             FROM pg_locks l
             WHERE l.pid = ANY (pids)
-              AND (l.locktype = 'relation' AND l.relation >= 16384 OR NOT l.granted);
+              AND (l.locktype = 'relation' AND l.relation >= 16384
+                   OR NOT l.granted AND l.locktype <> 'extend');
         IF began IS NULL THEN
             began := clock_timestamp();
             RAISE NOTICE 'looking';
