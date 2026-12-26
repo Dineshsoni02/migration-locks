@@ -42,8 +42,9 @@ A part of what it prints:
     size.
 ```
 
-The exit code is 1 if a statement blocks other queries for a time that grows with the table, 3 if the
-migration fails, and 0 if all is well. `uv run migration-locks check --help` lists the others.
+The exit code is 1 if a statement blocks other queries for over a second or for a time that grows
+with the table, 3 if the migration fails, and 0 if all is well. `uv run migration-locks check --help`
+lists the others.
 
 ## How it works
 
