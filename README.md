@@ -108,6 +108,7 @@ statement runs at two table sizes, and a safer way has to pass the same test.
 - Only extensions that come with the official Postgres image can be loaded, and no data from a dump.
 - It never connects to a real database, knows only Postgres and has no user accounts. The page only
   answers on this computer and forgets all checks when it stops.
+- It was tested on Windows and Linux, but never on a Mac.
 - Nobody uses it yet.
 
 ## Development
@@ -117,3 +118,5 @@ uv run pytest -m "not docker"   # the fast tests
 uv run pytest                   # all, with Docker and a browser, in about five minutes
 uv run ruff check . && uv run mypy
 ```
+
+By default the tests use Postgres 15 and 19. CI also runs them with 16, 17 and 18.
