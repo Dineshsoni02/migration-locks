@@ -23,8 +23,8 @@ cd migration-locks
 uv run migration-locks serve
 ```
 
-Open <http://127.0.0.1:8500>, choose an example and run the check. It takes about half a minute. The
-first one also downloads the Postgres image.
+Open <http://127.0.0.1:8500>, choose an example and run the check. It takes less than half a minute.
+The first one also downloads the Postgres image.
 
 The same check as a command, for example in CI:
 
