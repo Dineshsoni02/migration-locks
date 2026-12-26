@@ -66,7 +66,8 @@ Found by observation. None of the quoted sentences mentions them.
 
 ## Queries that wait although the lock on their table lets them through
 
-This happened with 16 of the 37 statements. The lock on a table isn't enough to predict it.
+This happened in every run with 15 of the 37 statements, and in some runs with 1 more. The lock on a table isn't enough to predict it.
+If it happened only in some runs, the lock was so short that a query met it by chance.
 
 | Statement | Waiting | What for | 15, runs | 19, runs |
 | --- | --- | --- | --- | --- |
@@ -76,8 +77,6 @@ This happened with 16 of the 37 statements. The lock on a table isn't enough to 
 | `ALTER TABLE orders ALTER COLUMN total TYPE bigint` | INSERT on items | orders | 3 of 3 | 3 of 3 |
 | `ALTER TABLE orders ALTER COLUMN status SET DEFAULT 'new'` | INSERT on items | orders | 3 of 3 | 3 of 3 |
 | `ALTER TABLE orders ADD CHECK (user_id IS NOT NULL)` | INSERT on items | orders | 3 of 3 | 3 of 3 |
-| `ALTER TABLE events DETACH PARTITION events_2025 CONCURRENTLY` | UPDATE on events | events_2025 | 1 of 3 | 0 of 3 |
-| `ALTER TABLE events DETACH PARTITION events_2025 CONCURRENTLY` | SELECT on events | events_2025 | 2 of 3 | 0 of 3 |
 | `CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')` | INSERT on events_2025 | events | 3 of 3 | 3 of 3 |
 | `CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')` | INSERT on events_2026 | events | 3 of 3 | 3 of 3 |
 | `DROP TABLE events_2025` | INSERT on events_2026 | events | 3 of 3 | 3 of 3 |
@@ -87,5 +86,6 @@ This happened with 16 of the 37 statements. The lock on a table isn't enough to 
 | `UPDATE orders SET status = 'x' WHERE id = 1` | UPDATE on orders | the rows it changes | 3 of 3 | 3 of 3 |
 | `VACUUM FULL orders` | INSERT on items | orders | 3 of 3 | 3 of 3 |
 | `CLUSTER orders USING orders_pkey` | INSERT on items | orders | 3 of 3 | 3 of 3 |
+| `ALTER TABLE events DETACH PARTITION events_2025 CONCURRENTLY` | SELECT on events | events_2025 | 0 of 3 | 1 of 3 |
 | `REPACK orders` | INSERT on items | orders | does not exist | 3 of 3 |
 | `REPACK (CONCURRENTLY) orders` | INSERT on items | orders | does not exist | 3 of 3 |

@@ -150,18 +150,17 @@ def _find_unmentioned(observed: _Observed) -> _Rows:
     )
 
 
-def _find_surprises(observed: _Observed) -> _Rows:
+def _find_surprises(run: Observation) -> list[tuple[str, str]]:
     """Return queries that waited although the lock on their own table lets them through."""
     found = []
-    for version, sql, run in _all_runs(observed):
-        for table, actions in run.waits.items():
-            mode = run.locks.get(table, "")
-            expected = {"SELECT"} if mode == ACCESS else set()
-            expected |= {"INSERT", "UPDATE"} if mode in _BLOCKS_WRITES else set()
-            if extra := [action for action in actions if action not in expected]:
-                reason = ", ".join(run.reasons.get(table, ()))
-                found.append((version, (sql, f"{', '.join(extra)} on {table}", reason)))
-    return _count(found)
+    for table, actions in run.waits.items():
+        mode = run.locks.get(table, "")
+        expected = {"SELECT"} if mode == ACCESS else set()
+        expected |= {"INSERT", "UPDATE"} if mode in _BLOCKS_WRITES else set()
+        if extra := [action for action in actions if action not in expected]:
+            reason = ", ".join(run.reasons.get(table, ()))
+            found.append((f"{', '.join(extra)} on {table}", reason))
+    return found
 
 
 def _all_runs(observed: _Observed) -> Iterator[tuple[int, str, Observation]]:
@@ -217,8 +216,17 @@ def _write(
         modes = " and ".join(sorted(set(by_version.values())))
         explanation = EXPLANATIONS.get((sql, relation), "Not explained yet.")
         lines.append(f"- `{sql}`, observed on {relation}: {modes}. {explanation}")
-    surprises = _find_surprises(observed)
-    surprising = len({sql for sql, *_ in surprises})
+    surprises = _count(
+        (version, (sql, *surprise))
+        for version, sql, run in _all_runs(observed)
+        for surprise in _find_surprises(run)
+    )
+    surprising = {sql for sql, *_ in surprises}
+    always = surprising - {sql for _, sql, run in _all_runs(observed) if not _find_surprises(run)}
+    how_often = (
+        f"in every run with {len(always)} of the {statements} statements, and in some runs with "
+        f"{len(surprising - always)} more"
+    )
     lines += [
         "",
         "## Other tables that a statement locks",
@@ -229,8 +237,8 @@ def _write(
         "",
         "## Queries that wait although the lock on their table lets them through",
         "",
-        f"This happened with {surprising} of the {statements} statements. The lock on a table "
-        "isn't enough to predict it.",
+        f"This happened {how_often}. The lock on a table isn't enough to predict it.",
+        "If it happened only in some runs, the lock was so short that a query met it by chance.",
         "",
         *_table(("Statement", "Waiting", "What for"), surprises),
         "",
@@ -249,7 +257,7 @@ def _write(
     text = json.dumps(content, indent=1, ensure_ascii=False) + "\n"
     (_HERE / "locks.json").write_text(text, encoding="utf-8", newline="\n")
     print(lines[3])
-    print(f"With {surprising} of {statements} statements, queries wait for something else.")
+    print(f"Queries waited for something else {how_often}.")
 
 
 def _table(head: tuple[str, ...], rows: _Rows) -> list[str]:

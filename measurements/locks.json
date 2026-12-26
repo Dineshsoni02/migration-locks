@@ -442,9 +442,9 @@
    },
    {
     "locks": {
+     "users_pkey": "ACCESS SHARE",
      "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
-     "users_pkey": "ACCESS SHARE",
      "users": "SHARE ROW EXCLUSIVE",
      "orders": "SHARE ROW EXCLUSIVE"
     },
@@ -484,9 +484,20 @@
   "ALTER TABLE orders VALIDATE CONSTRAINT buyer": [
    {
     "locks": {
+     "orders_status": "ACCESS SHARE",
      "users_pkey": "ACCESS SHARE",
      "orders_pkey": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
      "users": "ROW SHARE",
      "orders": "SHARE UPDATE EXCLUSIVE"
     },
@@ -496,18 +507,7 @@
    {
     "locks": {
      "users_pkey": "ACCESS SHARE",
-     "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
-     "users": "ROW SHARE",
-     "orders": "SHARE UPDATE EXCLUSIVE"
-    },
-    "waits": {},
-    "reasons": {}
-   },
-   {
-    "locks": {
-     "orders_status": "ACCESS SHARE",
-     "users_pkey": "ACCESS SHARE",
      "orders_pkey": "ACCESS SHARE",
      "users": "ROW SHARE",
      "orders": "SHARE UPDATE EXCLUSIVE"
@@ -650,48 +650,24 @@
      "events_2025": "ACCESS EXCLUSIVE",
      "events": "SHARE UPDATE EXCLUSIVE"
     },
-    "waits": {
-     "events": [
-      "UPDATE"
-     ]
-    },
-    "reasons": {
-     "events": [
-      "events_2025"
-     ]
-    }
+    "waits": {},
+    "reasons": {}
    },
    {
     "locks": {
      "events_2025": "ACCESS EXCLUSIVE",
      "events": "SHARE UPDATE EXCLUSIVE"
     },
-    "waits": {
-     "events": [
-      "SELECT"
-     ]
-    },
-    "reasons": {
-     "events": [
-      "events_2025"
-     ]
-    }
+    "waits": {},
+    "reasons": {}
    },
    {
     "locks": {
      "events_2025": "ACCESS EXCLUSIVE",
      "events": "SHARE UPDATE EXCLUSIVE"
     },
-    "waits": {
-     "events": [
-      "SELECT"
-     ]
-    },
-    "reasons": {
-     "events": [
-      "events_2025"
-     ]
-    }
+    "waits": {},
+    "reasons": {}
    }
   ],
   "CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')": [
@@ -1131,8 +1107,17 @@
    {
     "locks": {
      "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
      "orders": "SHARE UPDATE EXCLUSIVE",
-     "orders_pkey": "ACCESS EXCLUSIVE"
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
     },
     "waits": {},
     "reasons": {}
@@ -1140,17 +1125,8 @@
    {
     "locks": {
      "orders_pkey": "ACCESS EXCLUSIVE",
-     "orders_status": "ACCESS EXCLUSIVE",
-     "orders": "SHARE UPDATE EXCLUSIVE"
-    },
-    "waits": {},
-    "reasons": {}
-   },
-   {
-    "locks": {
-     "orders_status": "ACCESS EXCLUSIVE",
-     "orders_pkey": "ACCESS EXCLUSIVE",
-     "orders": "SHARE UPDATE EXCLUSIVE"
+     "orders": "SHARE UPDATE EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
     },
     "waits": {},
     "reasons": {}
@@ -1423,8 +1399,8 @@
    {
     "locks": {
      "orders_status": "ACCESS EXCLUSIVE",
-     "orders": "ACCESS EXCLUSIVE",
-     "orders_pkey": "ACCESS EXCLUSIVE"
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
     },
     "waits": {
      "items": [
@@ -1556,8 +1532,8 @@
    {
     "locks": {
      "orders": "ACCESS EXCLUSIVE",
-     "items_id_seq": "ACCESS EXCLUSIVE",
      "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
      "items": "ACCESS EXCLUSIVE"
     },
     "waits": {
@@ -1599,8 +1575,8 @@
   "REFRESH MATERIALIZED VIEW totals": [
    {
     "locks": {
-     "orders_status": "ACCESS SHARE",
      "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
      "orders": "ACCESS SHARE",
      "totals_status": "ACCESS EXCLUSIVE",
      "totals": "ACCESS EXCLUSIVE"
@@ -1614,9 +1590,9 @@
    },
    {
     "locks": {
-     "orders": "ACCESS SHARE",
      "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
      "totals_status": "ACCESS EXCLUSIVE",
      "totals": "ACCESS EXCLUSIVE"
     },
@@ -1668,8 +1644,8 @@
    },
    {
     "locks": {
-     "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
      "orders": "ACCESS SHARE",
      "totals_status": "ROW EXCLUSIVE",
      "totals": "EXCLUSIVE"
@@ -2125,8 +2101,8 @@
      "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
      "users_pkey": "ACCESS SHARE",
-     "orders": "SHARE ROW EXCLUSIVE",
-     "users": "SHARE ROW EXCLUSIVE"
+     "users": "SHARE ROW EXCLUSIVE",
+     "orders": "SHARE ROW EXCLUSIVE"
     },
     "waits": {
      "orders": [
@@ -2145,8 +2121,8 @@
      "orders_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
      "users_pkey": "ACCESS SHARE",
-     "orders": "SHARE ROW EXCLUSIVE",
-     "users": "SHARE ROW EXCLUSIVE"
+     "users": "SHARE ROW EXCLUSIVE",
+     "orders": "SHARE ROW EXCLUSIVE"
     },
     "waits": {
      "orders": [
@@ -2175,9 +2151,9 @@
    },
    {
     "locks": {
-     "orders_pkey": "ACCESS SHARE",
      "users_pkey": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
      "users": "ROW SHARE",
      "orders": "SHARE UPDATE EXCLUSIVE"
     },
@@ -2338,7 +2314,11 @@
      "events": "SHARE UPDATE EXCLUSIVE",
      "events_2025": "ACCESS EXCLUSIVE"
     },
-    "waits": {},
+    "waits": {
+     "events_2025": [
+      "SELECT"
+     ]
+    },
     "reasons": {}
    },
    {
@@ -2347,11 +2327,15 @@
      "events_2025": "ACCESS EXCLUSIVE"
     },
     "waits": {
-     "events_2025": [
+     "events": [
       "SELECT"
      ]
     },
-    "reasons": {}
+    "reasons": {
+     "events": [
+      "events_2025"
+     ]
+    }
    }
   ],
   "CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')": [
@@ -2628,8 +2612,8 @@
   "DROP INDEX orders_status": [
    {
     "locks": {
-     "orders": "ACCESS EXCLUSIVE",
-     "orders_status": "ACCESS EXCLUSIVE"
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
     },
     "waits": {
      "items": [
@@ -2793,18 +2777,9 @@
   "REINDEX TABLE CONCURRENTLY orders": [
    {
     "locks": {
-     "orders_status": "ACCESS EXCLUSIVE",
-     "orders": "SHARE UPDATE EXCLUSIVE",
-     "orders_pkey": "ACCESS EXCLUSIVE"
-    },
-    "waits": {},
-    "reasons": {}
-   },
-   {
-    "locks": {
      "orders_pkey": "ACCESS EXCLUSIVE",
-     "orders": "SHARE UPDATE EXCLUSIVE",
-     "orders_status": "ACCESS EXCLUSIVE"
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
     },
     "waits": {},
     "reasons": {}
@@ -2814,6 +2789,15 @@
      "orders_status": "ACCESS EXCLUSIVE",
      "orders_pkey": "ACCESS EXCLUSIVE",
      "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
     },
     "waits": {},
     "reasons": {}
@@ -2907,42 +2891,42 @@
    {
     "locks": {
      "orders_pkey": "ROW EXCLUSIVE",
-     "orders_status": "ROW EXCLUSIVE",
-     "orders": "ROW EXCLUSIVE"
-    },
-    "waits": {
-     "orders": [
-      "UPDATE"
-     ]
-    },
-    "reasons": {
-     "orders": [
-      "the rows it changes"
-     ]
-    }
-   },
-   {
-    "locks": {
-     "orders_pkey": "ROW EXCLUSIVE",
-     "orders_status": "ROW EXCLUSIVE",
-     "orders": "ROW EXCLUSIVE"
-    },
-    "waits": {
-     "orders": [
-      "UPDATE"
-     ]
-    },
-    "reasons": {
-     "orders": [
-      "the rows it changes"
-     ]
-    }
-   },
-   {
-    "locks": {
-     "orders_pkey": "ROW EXCLUSIVE",
      "orders": "ROW EXCLUSIVE",
      "orders_status": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
     },
     "waits": {
      "orders": [
@@ -3130,8 +3114,8 @@
    {
     "locks": {
      "orders_status": "ACCESS EXCLUSIVE",
-     "orders_pkey": "ACCESS EXCLUSIVE",
-     "orders": "ACCESS EXCLUSIVE"
+     "orders": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
     },
     "waits": {
      "items": [
@@ -3278,8 +3262,8 @@
    {
     "locks": {
      "orders_pkey": "ACCESS SHARE",
-     "orders_status": "ACCESS SHARE",
      "orders": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
      "totals_status": "ACCESS EXCLUSIVE",
      "totals": "ACCESS EXCLUSIVE"
     },
@@ -3293,8 +3277,8 @@
    {
     "locks": {
      "orders_pkey": "ACCESS SHARE",
-     "orders": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
      "totals_status": "ACCESS EXCLUSIVE",
      "totals": "ACCESS EXCLUSIVE"
     },
@@ -3321,8 +3305,8 @@
    {
     "locks": {
      "orders_pkey": "ACCESS SHARE",
-     "orders": "ACCESS SHARE",
      "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
      "totals_status": "ROW EXCLUSIVE",
      "totals": "EXCLUSIVE"
     },

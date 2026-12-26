@@ -75,13 +75,13 @@ Measured with generated rows on a laptop with Docker Desktop, by `uv run measure
   `REINDEX TABLE`: the [overview](https://www.postgresql.org/docs/19/explicit-locking.html) lists it
   under `ACCESS EXCLUSIVE`, which is the lock on the indexes. The table itself gets a `SHARE` lock.
   ([All statements](measurements/locks.md))
-- **The lock level alone doesn't tell who waits.** With 16 of the 37 statements, a query had to wait
-  although the lock on its own table lets it through. For example, adding a column to `orders` also
-  blocks an `INSERT` into every table with a foreign key to `orders`.
+- **The lock level alone doesn't tell who waits.** With 15 of the 37 statements, a query had to wait
+  in every run although the lock on its own table lets it through. For example, adding a column to
+  `orders` also blocks an `INSERT` into every table with a foreign key to `orders`.
 - **Growing or not:** 160 of 160 verdicts were right, for 16 statements with a known answer. In half
   of them nothing was counted, and the times had to decide. ([All statements](measurements/times.md))
 - **The time for the real size is a rough estimate.** Made from 10,000 and 100,000 rows, the one for a
-  million rows was between 0.65 and 1.18 times the measured time.
+  million rows was between 0.7 and 1.3 times the measured time.
 
 ## Similar tools
 
