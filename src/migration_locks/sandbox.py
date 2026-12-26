@@ -20,8 +20,6 @@ VERSIONS = (19, 18, 17, 16, 15)
 
 Connection = psycopg.Connection[tuple[Any, ...]]
 
-_MEMORY = "1g"
-_DISK = "768m"  # part of the memory, because the files live in a RAM disk
 _READY_SECONDS = 60
 
 _SETTINGS = {
@@ -61,10 +59,17 @@ class SandboxError(NotPossibleError):
 class Sandbox:
     """Starts a container on entry and removes it on exit."""
 
-    def __init__(self, version: int, report: Callable[[str], None] = lambda message: None) -> None:
+    def __init__(
+        self,
+        version: int,
+        report: Callable[[str], None] = lambda message: None,
+        gigabytes: int = 1,
+    ) -> None:
         if version not in VERSIONS:
             raise ValueError(f"Postgres {version} is not one of {VERSIONS}")
         self.version = version
+        self._memory = f"{gigabytes}g"
+        self._disk = f"{gigabytes * 768}m"  # part of the memory, because it is a RAM disk
         self.name = f"migration-locks-{token_hex(4)}"
         self._image = f"postgres:{version}-alpine"
         self._report = report
@@ -97,6 +102,7 @@ class Sandbox:
             user="postgres",
             dbname=database,
             autocommit=True,
+            prepare_threshold=None,  # or psycopg sends statements of its own now and then
             connect_timeout=15,
             application_name="migration-locks",
             options=" ".join(f"-c {name}={value}" for name, value in settings.items()),
@@ -146,11 +152,11 @@ class Sandbox:
             *("run", "--rm", "--interactive", "--name", self.name),
             *("--label", "app=migration-locks"),
             *("--network", "none"),
-            *("--memory", _MEMORY, "--memory-swap", _MEMORY),
+            *("--memory", self._memory, "--memory-swap", self._memory),
             *("--pids-limit", "200"),
             *("--user", "postgres", "--cap-drop", "ALL", "--read-only"),
             *("--security-opt", "no-new-privileges"),
-            *("--tmpfs", f"/data:uid=70,gid=70,mode=0700,size={_DISK}", "--tmpfs", "/tmp"),
+            *("--tmpfs", f"/data:uid=70,gid=70,mode=0700,size={self._disk}", "--tmpfs", "/tmp"),
             *("--entrypoint", "sh", self._image, "-c", _MAIN_PROCESS, "sh", *settings),
             errors=subprocess.STDOUT,
         )

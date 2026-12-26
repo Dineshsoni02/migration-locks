@@ -20,7 +20,7 @@ _SUFFIXES = {"": 1, "K": 1000, "M": 1_000_000, "B": 1_000_000_000}
 _EXIT_CODES = """
 exit codes:
   0  no statement blocks other queries for long
-  1  a statement blocks reading or writing, longer the larger the table is
+  1  a statement blocks reading or writing, longer the larger the table is or for over a second
   2  the input is wrong, for example a schema that can't be loaded
   3  a statement of the migration fails
   4  the check wasn't possible, for example because Docker isn't running
@@ -71,6 +71,7 @@ def _serve(options: argparse.Namespace) -> int:
 
     from migration_locks.web import create_app  # noqa: PLC0415
 
+    _say(f"Open http://127.0.0.1:{options.port} in a browser. Press Ctrl+C here to stop.")
     uvicorn.run(create_app(), host="127.0.0.1", port=options.port, log_level="warning")
     return OK
 

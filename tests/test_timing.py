@@ -37,6 +37,20 @@ def test_the_way_into_the_container_is_not_part_of_the_time(
     assert sum(ms > 30 for ms in times) <= 2
 
 
+def test_the_time_is_that_of_the_statement_and_not_of_what_the_driver_sends_after_it(
+    sandbox: Sandbox, observer: Observer
+) -> None:
+    """psycopg can prepare a repeated BEGIN, and drops it again after the next ALTER TABLE."""
+    with sandbox.copy("template1") as database, sandbox.connect(database) as connection:
+        connection.execute("CREATE TABLE a AS SELECT n FROM generate_series(1, 50000) n")
+        for number in range(8):
+            connection.execute("BEGIN")
+            connection.execute(f"ALTER TABLE a ALTER n TYPE {('bigint', 'int')[number % 2]}")
+            began, ended = observer.last_statement(connection.info.backend_pid)
+            connection.execute("COMMIT")
+            assert ended - began > 0.002
+
+
 def test_repeats_a_run_in_which_the_clock_was_set(
     observer: Observer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
