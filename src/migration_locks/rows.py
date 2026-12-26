@@ -135,13 +135,20 @@ class _TableFiller:
             missing = wanted - have
             if number == 0 and points_to_itself:
                 missing = math.ceil(missing / 10)  # rows for the later ones to point to
-            candidates = min(math.ceil(missing / share), wanted * _MOST_CANDIDATES_PER_ROW)
+            most = wanted * _MOST_CANDIDATES_PER_ROW
+            candidates = min(math.ceil(missing / max(share, _HOPELESS_SHARE)), most)
+            if number > 0:
+                candidates = max(candidates, _SAMPLE)
             added = self._insert(written, first, first + candidates - 1)
             have += added
             first += candidates
             before, share = share, added / candidates / 1.1
-            running_out = number > 0 and share < min(before / 2, _LOW_SHARE)
-            if have >= wanted or running_out or share < _HOPELESS_SHARE:
+            if have >= wanted:
+                break
+            if candidates < _SAMPLE:
+                continue  # chance alone can reject a few candidates, so this proves nothing
+            finds_few = number > 0 and added < missing / 2
+            if share < _HOPELESS_SHARE or (finds_few and share < min(before / 2, _LOW_SHARE)):
                 break
         return have
 

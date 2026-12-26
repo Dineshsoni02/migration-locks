@@ -116,6 +116,18 @@ def test_every_table_gets_the_rows_that_fit(
     assert [problem.split(":")[0] for problem in result.problems] == ["settings"]
 
 
+def test_a_table_with_one_row_is_not_left_empty_by_chance(sandbox: Sandbox) -> None:
+    """More than half of the candidates have both values or none, and are rejected."""
+    with sandbox.copy("template1") as database, sandbox.connect(database) as connection:
+        for number in range(30):
+            check = "CHECK (num_nonnulls(a, b) = 1)"
+            connection.execute(f"CREATE TABLE only_one_{number} (a int, b int, {check})")
+        tables = read_tables(connection)
+        result = fill(connection, tables, dict.fromkeys(tables, 1), Demands())
+    assert result.problems == []
+    assert set(result.rows.values()) == {1}
+
+
 def test_the_reported_numbers_are_the_real_ones(
     filled: tuple[Connection, dict[str, int], Filled],
 ) -> None:
