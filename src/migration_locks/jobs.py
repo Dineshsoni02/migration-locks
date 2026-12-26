@@ -124,10 +124,10 @@ class Jobs:
 
     def ahead_of(self, job: Job) -> int:
         """Count the checks that have to finish before this one can start."""
-        unfinished = [other.id for other in self._jobs.values() if not other.is_finished]
+        unfinished = [other.id for other in list(self._jobs.values()) if not other.is_finished]
         return unfinished.index(job.id) if job.id in unfinished else 0
 
     def close(self) -> None:
-        for job in self._jobs.values():
+        for job in list(self._jobs.values()):
             job.stop()
         self._worker.shutdown()
