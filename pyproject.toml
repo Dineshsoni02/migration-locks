@@ -1,0 +1,65 @@
+[project]
+name = "migration-locks"
+version = "0.1.0"
+description = "Runs a Postgres migration in a throwaway database and shows what it blocks"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Dinesh Kumar" }]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.120",
+    "jinja2>=3.1",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.20",
+    "uvicorn>=0.35",
+]
+
+[project.scripts]
+migration-locks = "migration_locks.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "mypy>=1.18",
+    "playwright>=1.55",
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/migration_locks"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "measurements"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "PTH", "RUF", "N", "PL", "TRY"]
+ignore = [
+    "PLR0913", # a few functions describe one thing with many parts
+    "TRY003",  # error messages belong where the error is raised
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004"]
+"measurements/*" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "measurements"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "docker: starts a real Postgres in Docker",
+    "browser: drives a real browser",
+]
