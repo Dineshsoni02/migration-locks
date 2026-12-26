@@ -56,9 +56,10 @@ lists the others.
    send `SELECT`, `INSERT` and `UPDATE` to every table with a short `lock_timeout`, and a fourth one
    reads `pg_locks`. Statements that can't run in a transaction, such as
    `CREATE INDEX CONCURRENTLY`, are watched while they run.
-4. Without these sessions, each statement then runs five times at both sizes. Its time grows with the
+4. Without these queries, each statement then runs five times at both sizes. Its time grows with the
    table if Postgres counts more rows that it reads or writes. Only if nothing is counted, the times
-   decide.
+   decide. A statement that can't run in a transaction may release a lock before it is done, so there
+   the length of the lock is compared as well.
 5. Each statement also starts behind an open transaction, to see who queues up behind it.
 6. For known traps, a safer way goes through the same test, and the final schemas are compared.
 
@@ -67,9 +68,9 @@ The code starts in [`check.py`](src/migration_locks/check.py). The core is
 
 ## Results
 
-Measured with generated rows on a laptop with Docker Desktop, by `locks.py`, `times.py` and
-`two_tables.py` in [measurements](measurements). Start them with `uv run measurements/locks.py`, for
-example. The first two take about five minutes each, the last one a minute.
+Measured with generated rows on a laptop with Docker Desktop, by the scripts in
+[measurements](measurements). `uv run measurements/locks.py` starts one of them, for example. Each
+takes one to five minutes.
 
 - **The locks match the documentation.** For 37 common statements with 43 documented locks on Postgres
   15.15 and 19.0, 82 of 84 comparisons agree in three out of three runs. Both differences are
@@ -81,8 +82,10 @@ example. The first two take about five minutes each, the last one a minute.
   `orders` also blocks an `INSERT` into every table with a foreign key to `orders`.
 - **Growing or not:** 160 of 160 verdicts were right, for 16 statements with a known answer. In half
   of them nothing was counted, and the times had to decide. ([All statements](measurements/times.md))
+  For 8 statements that can't run in a transaction, 80 of 80 verdicts about their locks were right.
+  ([Locks](measurements/lock_times.md))
 - **The time for the real size is a rough estimate.** Made from 10,000 and 100,000 rows, the one for a
-  million rows was between 0.7 and 1.3 times the measured time. For a new foreign key from a large
+  million rows was between 0.7 and 1.2 times the measured time. For a new foreign key from a large
   table to a much smaller one, it was up to 2.2 times. ([All sizes](measurements/two_tables.md))
 
 ## Similar tools
