@@ -7,15 +7,11 @@ import pytest
 from migration_locks.migration import Failure
 from migration_locks.report import (
     Effect,
-    Evidence,
     Growth,
-    Lock,
     Outcome,
     Queue,
-    Report,
     SaferWay,
     StepReport,
-    TableSize,
     Timing,
     Verdict,
 )
@@ -30,37 +26,7 @@ from migration_locks.wording import (
     rows,
     summarize,
 )
-
-SIZES = (TableSize("orders", 10_000, 100_000, 50_000_000),)
-QUICK = Timing((1.0,) * 5, (1.1,) * 5, 0, 0, Growth.CONSTANT, None)
-SLOW = Timing((10.0,) * 5, (60.0,) * 5, 10_000, 100_000, Growth.GROWS, 28_000.0)
-
-
-def step(
-    number: int,
-    timing: Timing = QUICK,
-    outcome: Outcome = Outcome.WAITS,
-    waits_for: str = "",
-    failure: Failure | None = None,
-) -> StepReport:
-    effects = tuple(
-        Effect("orders", action, outcome, 60.0, waits_for) for action in ("INSERT", "UPDATE")
-    )
-    lock = Lock("orders", "table", "SHARE", 60.0, number)
-    return StepReport(
-        number=number,
-        line=number,
-        sql=f"CREATE INDEX i{number} ON orders (id)",
-        has_run=True,
-        evidence=Evidence(90.0, (lock,), effects, (), ()),
-        queue=Queue(False, "0", ()),
-        timing=timing,
-        failure=failure,
-    )
-
-
-def report(*steps: StepReport, in_one_transaction: bool = False) -> Report:
-    return Report("19.0", in_one_transaction, SIZES, steps, (), True, ())
+from stand_in import QUICK, SIZES, SLOW, report, step
 
 
 @pytest.mark.parametrize(
@@ -163,7 +129,7 @@ def test_a_failure_says_what_stays_and_what_was_undone() -> None:
 
 def test_the_text_report_shows_the_safer_way_under_its_statement() -> None:
     way = SaferWay(1, "Build it without blocking", "It takes longer.", (step(1),))
-    text = as_text(replace(report(step(1, SLOW), step(2)), safer=(way,)))
+    text = as_text(report(step(1, SLOW), step(2), safer=(way,)))
     first, second = text.index("Safer: Build it"), text.index(" 2  CREATE INDEX i2")
     assert text.index("BLOCKS FOR LONG: INSERT and UPDATE on orders") < first < second
     assert "\x1b[" not in text

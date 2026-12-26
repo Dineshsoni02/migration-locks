@@ -190,6 +190,12 @@ def test_traffic_can_always_be_stopped(observer: Observer, scene: Scene) -> None
         traffic.close()
 
 
+def test_a_transaction_in_the_script_is_watched_as_well(observer: Observer, scene: Scene) -> None:
+    script = "BEGIN; ALTER TABLE notes ADD COLUMN size int; ANALYZE notes; COMMIT"
+    alter, analyze = watch(observer, scene, script)
+    assert blocked(alter) == blocked(analyze) == on("notes", ALL)
+
+
 def test_everybody_queues_behind_a_statement_that_waits(observer: Observer, scene: Scene) -> None:
     column, index, concurrent, analyze = queue(
         observer,

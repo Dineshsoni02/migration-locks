@@ -110,11 +110,11 @@ def observe(
             announce(step)
             if not stage.session.is_open:
                 taken_by = {}
+            stage.refresh()  # also before a BEGIN in the script, because afterwards it is too late
             if step.is_setting:
                 stage.session.run(step)
                 found.append(None)
             else:
-                stage.refresh()
                 with observer.watching_clock():
                     found.append(_observe_step(stage, step, taken_by))
     return found
@@ -179,11 +179,11 @@ def queue_up(
     ):
         for step in migration.steps:
             announce(step)
+            stage.refresh()
             if step.is_setting:
                 stage.session.run(step)
                 found.append(None)
             else:
-                stage.refresh()
                 found.append(_queue_step(stage, step, thread))
     return found
 
