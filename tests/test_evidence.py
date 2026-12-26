@@ -238,8 +238,12 @@ def test_a_run_is_repeated_if_the_observer_was_held_up(
 
 
 def test_the_observer_reports_when_it_did_not_look(observer: Observer) -> None:
-    with observer.watching_locks([]) as watch:
-        time.sleep(1.2)  # after the first second there is a pause between two looks
+    def watch_nobody() -> Watch:
+        with observer.watching_clock(), observer.watching_locks([]) as watch:
+            time.sleep(1.2)  # after the first second there is a pause between two looks
+        return watch
+
+    watch = observer.repeat_if_doubtful(watch_nobody)
     pauses = [last - first for first, last in watch.gaps]
     assert len(pauses) > 20
     assert 0.001 < median(pauses) < 0.02
