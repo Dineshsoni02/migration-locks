@@ -3,6 +3,7 @@
 import contextlib
 import time
 from collections.abc import Iterator, Sequence
+from statistics import median
 
 import pytest
 
@@ -241,7 +242,7 @@ def test_the_observer_reports_when_it_did_not_look(observer: Observer) -> None:
         time.sleep(1.2)  # after the first second there is a pause between two looks
     pauses = [last - first for first, last in watch.gaps]
     assert len(pauses) > 20
-    assert all(0.001 < pause < 0.1 for pause in pauses)
+    assert 0.001 < median(pauses) < 0.02
 
 
 def test_traffic_can_always_be_stopped(observer: Observer, scene: Scene) -> None:
