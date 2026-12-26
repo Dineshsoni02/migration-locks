@@ -111,5 +111,6 @@ def test_counts_the_rows_that_a_statement_reads_and_writes(measured: dict[str, T
 
 def test_a_statement_for_a_few_rows_does_not_count_as_growing(measured: dict[str, Timing]) -> None:
     few = measured["UPDATE a SET c = 'y' WHERE id <= 10"]
-    assert few.small_rows == few.large_rows
+    # 10 are read and 10 are written. The planner can read one more to find the smallest id.
+    assert {few.small_rows, few.large_rows} <= {20, 21}
     assert few.expected_ms is None
