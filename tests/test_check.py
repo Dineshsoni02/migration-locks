@@ -70,6 +70,20 @@ def test_the_main_path(sandbox: Sandbox) -> None:
     )
 
 
+def test_a_lock_that_ends_before_the_statement_can_still_grow_with_the_table(
+    sandbox: Sandbox,
+) -> None:
+    """Most of the time goes to ANALYZE here, or to the tables of Postgres itself."""
+    report = check(sandbox, "VACUUM (FULL, ANALYZE) orders; VACUUM FULL")
+    one_table, all_tables = report.steps
+    everything = ["SELECT", "INSERT", "UPDATE"]
+    assert one_table.blocked() == {"orders": everything}
+    assert all_tables.blocked() == dict.fromkeys(("users", "orders", "logs"), everything)
+    assert one_table.verdict == all_tables.verdict == Verdict.LONG
+    for way in report.safer:
+        assert all(step.verdict in (Verdict.CLEAR, Verdict.BRIEF) for step in way.steps)
+
+
 def test_a_migration_that_fails_halfway(sandbox: Sandbox) -> None:
     report = check(
         sandbox,

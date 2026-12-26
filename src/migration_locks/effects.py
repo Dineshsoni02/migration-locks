@@ -181,6 +181,22 @@ def find_locks(
     return tuple(found)
 
 
+def find_lock_times(
+    seen: Iterable[Seen], relations: Mapping[int, Relation], window: Window
+) -> dict[str, float]:
+    """Return for how many ms each relation had a lock that blocks reading or writing."""
+    weakest = MODES.index("SHARE")
+    times: dict[str, float] = {}
+    for lock in seen:
+        if lock.relation is None or lock.relation not in relations or not lock.granted:
+            continue
+        if MODES.index(lock.mode) >= weakest:
+            label = relations[lock.relation].label
+            held_ms = window.overlap(lock.first, lock.last) * 1000
+            times[label] = max(held_ms, times.get(label, 0))
+    return times
+
+
 def find_new_files(
     before: Mapping[int, Relation], after: Mapping[int, Relation]
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:

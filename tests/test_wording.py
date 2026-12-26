@@ -54,6 +54,27 @@ def test_the_verdict_depends_on_waiting_and_growing() -> None:
     assert step(1, constant_but_long).verdict == Verdict.LONG
 
 
+def test_a_short_wait_counts_as_long_if_its_lock_grows_with_the_table() -> None:
+    growing = replace(SLOW, lock_growth={"orders": Growth.GROWS})
+    vacuum = replace(step(1, growing, Outcome.BRIEFLY), runs_alone=True)
+    assert vacuum.verdict == Verdict.LONG
+    assert summarize(report(vacuum)) == (
+        "Statement 1 blocks other queries, and the larger the table, the longer."
+    )
+    elsewhere = replace(SLOW, lock_growth={"users": Growth.GROWS})
+    assert step(1, elsewhere, Outcome.BRIEFLY).verdict == Verdict.BRIEF
+    assert step(1, elsewhere, Outcome.BRIEFLY, waits_for="users").verdict == Verdict.LONG
+
+
+def test_promises_nothing_about_larger_tables_if_the_times_scatter() -> None:
+    unclear = step(1, replace(QUICK, growth=Growth.UNCLEAR))
+    assert unclear.verdict == Verdict.BRIEF
+    assert summarize(report(unclear, step(2))) == (
+        "Every lock was short here, but the times scatter too much to say whether that also holds "
+        "for larger tables (statement 1)."
+    )
+
+
 def test_says_which_queries_wait_and_for_what() -> None:
     assert describe_blocking(step(1)) == "INSERT and UPDATE on orders"
     assert describe_blocking(step(1, waits_for="users")) == (

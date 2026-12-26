@@ -1,7 +1,7 @@
 """What a check found out, ready to be shown as text, JSON or a page."""
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from enum import StrEnum
 from statistics import median
 
@@ -84,6 +84,8 @@ class Timing:
     large_rows: int
     growth: Growth
     expected_ms: float | None  # for the size of the real table, if the time grows evenly
+    # By table or index, for a statement that can release its locks before it is done
+    lock_growth: Mapping[str, Growth] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -103,14 +105,33 @@ class StepReport:
     def verdict(self) -> Verdict:
         if self.failure:
             return Verdict.FAILED
-        if not self.evidence or not self.timing:
+        effects = self.evidence.effects if self.evidence and self.timing else ()
+        blocked = [effect for effect in effects if effect.outcome in BLOCKED]
+        if not blocked:
             return Verdict.CLEAR
-        outcomes = {effect.outcome for effect in self.evidence.effects}
-        if Outcome.WAITS in outcomes:
-            takes_long = median(self.timing.large_ms) >= LONG_MS
-            grows = self.timing.growth == Growth.GROWS
-            return Verdict.LONG if grows or takes_long else Verdict.BRIEF
-        return Verdict.BRIEF if outcomes.intersection(BLOCKED) else Verdict.CLEAR
+        return Verdict.LONG if any(map(self.is_long, blocked)) else Verdict.BRIEF
+
+    @property
+    def growth(self) -> Growth:
+        """Say whether the waits of other queries get longer with the table."""
+        effects = self.evidence.effects if self.evidence else ()
+        found = {self._growth_of(effect) for effect in effects if effect.outcome in BLOCKED}
+        return next((g for g in (Growth.GROWS, Growth.UNCLEAR) if g in found), Growth.CONSTANT)
+
+    def is_long(self, effect: Effect) -> bool:
+        """Tell whether a query waits for over a second, or longer the larger the table is."""
+        if effect.outcome not in BLOCKED or not self.timing:
+            return False
+        waited_ms = effect.longest_ms if self.runs_alone else median(self.timing.large_ms)
+        return waited_ms >= LONG_MS or self._growth_of(effect) == Growth.GROWS
+
+    def _growth_of(self, effect: Effect) -> Growth:
+        if not self.timing:
+            return Growth.CONSTANT
+        of_lock = self.timing.lock_growth.get(effect.waits_for or effect.table, Growth.CONSTANT)
+        if effect.outcome == Outcome.WAITS and of_lock != Growth.GROWS:
+            return self.timing.growth  # it waits for most of the time of the statement
+        return of_lock
 
     def blocked(self) -> dict[str, list[str]]:
         """Return the kinds of queries that have to wait, by table."""

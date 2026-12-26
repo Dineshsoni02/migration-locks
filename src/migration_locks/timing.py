@@ -6,12 +6,15 @@ the runs are clearly apart.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from contextlib import nullcontext
+from dataclasses import dataclass, field
 from statistics import median
 
+from migration_locks.catalog import read_relations
 from migration_locks.counters import start_counting, touched_rows
+from migration_locks.effects import Window, find_lock_times
 from migration_locks.migration import LIMITS, Migration, MigrationSession
-from migration_locks.observer import Observer
+from migration_locks.observer import Observer, Watch
 from migration_locks.report import Growth, Timing
 
 ROUNDS = 5
@@ -28,25 +31,35 @@ class Run:
 
     ms: float
     touched: Mapping[int, int]  # rows read or written, by table
+    # How long it blocked each table or index. A statement in a transaction does that to the
+    # end, so this is only filled in for the others, which can release a lock earlier.
+    locked_ms: Mapping[str, float] = field(default_factory=dict)
 
 
 def run_once(observer: Observer, database: str, migration: Migration) -> list[Run]:
-    """Run the steps on a fresh copy without anybody watching the locks."""
+    """Run the steps on a fresh copy without other queries."""
     runs = []
     sandbox = observer.sandbox
     with sandbox.copy(database) as copy, sandbox.connect(copy, **LIMITS) as connection:
+        pid = connection.info.backend_pid
         session = MigrationSession(connection, migration.in_one_transaction)
         for step in migration.steps:
             if not session.is_open:
                 start_counting(connection)
+            relations = read_relations(connection) if step.runs_alone else {}
             before = touched_rows(connection, is_finished=step.runs_alone)
-            with observer.watching_clock():
+            watching = observer.watching_locks([pid]) if step.runs_alone else nullcontext(Watch())
+            with observer.watching_clock(), watching as watch:
                 session.run(step)
-                began, ended = observer.last_statement(connection.info.backend_pid)
+                began, ended = observer.last_statement(pid)
             after = touched_rows(connection, is_finished=step.runs_alone)
             session.settle()
+            window = Window(began, ended, is_held=False)
+            if window.is_hidden_by(watch.gaps):
+                observer.doubt()
             touched = {oid: n - before.get(oid, 0) for oid, n in after.items()}
-            runs.append(Run((ended - began) * 1000, touched))
+            locked_ms = find_lock_times(watch.seen, relations, window)
+            runs.append(Run((ended - began) * 1000, touched, locked_ms))
         session.finish()
     return runs
 
@@ -86,6 +99,13 @@ def compare(
         large_rows=sum(after.values()),
         growth=Growth.GROWS if grown else _by_time(small_ms, large_ms),
         expected_ms=expected_ms,
+        lock_growth={
+            label: _by_time(
+                [run.locked_ms.get(label, 0) for run in small],
+                [run.locked_ms.get(label, 0) for run in large],
+            )
+            for label in sorted({label for run in large for label in run.locked_ms})
+        },
     )
 
 

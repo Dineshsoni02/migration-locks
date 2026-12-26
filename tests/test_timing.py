@@ -114,3 +114,7 @@ def test_a_statement_for_a_few_rows_does_not_count_as_growing(measured: dict[str
     # 10 are read and 10 are written. The planner can read one more to find the smallest id.
     assert {few.small_rows, few.large_rows} <= {20, 21}
     assert few.expected_ms is None
+
+
+def test_a_lock_that_lets_all_queries_through_is_not_measured(measured: dict[str, Timing]) -> None:
+    assert measured["CREATE INDEX CONCURRENTLY ON a (b)"].lock_growth == {}

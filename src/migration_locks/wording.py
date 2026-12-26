@@ -144,10 +144,17 @@ def summarize(report: Report) -> str:
         return f"Statement {failed[0].number} fails."
     if long:
         subject = _statements([str(step.number) for step in long], "blocks", "block")
-        grows = all(step.timing and step.timing.growth == Growth.GROWS for step in long)
+        grows = all(step.growth == Growth.GROWS for step in long)
         until = "and the larger the table, the longer" if grows else f"for over {LONG_MS} ms"
         return f"{subject} other queries, {until}."
     if report.verdict == Verdict.BRIEF:
+        unclear = [str(step.number) for step in report.steps if step.growth == Growth.UNCLEAR]
+        if unclear:
+            subject = "statement" if len(unclear) == 1 else "statements"
+            return (
+                "Every lock was short here, but the times scatter too much to say whether that "
+                f"also holds for larger tables ({subject} {listed(unclear)})."
+            )
         return "Every lock is short, however large the tables are."
     return "Nothing blocks other queries."
 

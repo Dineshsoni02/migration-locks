@@ -7,6 +7,7 @@ from migration_locks.effects import (
     CHANGED_ROWS,
     Window,
     find_effects,
+    find_lock_times,
     find_locks,
     find_new_files,
 )
@@ -225,3 +226,26 @@ def test_time_decides_only_if_no_rows_were_counted(
     timing = compare(runs(small, 0), runs(large, 0), SMALL_ROWS, LARGE_ROWS, REAL_ROWS)
     assert timing.growth == growth
     assert timing.expected_ms is None
+
+
+def test_measures_only_locks_that_block_reading_or_writing() -> None:
+    times = find_lock_times(
+        [
+            Seen(MIGRATION, ORDERS, "SHARE UPDATE EXCLUSIVE", True, 1.0, 2.0),
+            Seen(MIGRATION, ORDERS, "SHARE", True, 1.0, 1.25),
+            Seen(MIGRATION, ORDERS, "ACCESS EXCLUSIVE", True, 1.5, 3.0),  # half of it afterwards
+            Seen(MIGRATION, USERS, "ACCESS EXCLUSIVE", False, 1.0, 2.0),  # only waits for it
+            Seen(MIGRATION, 99, "ACCESS EXCLUSIVE", True, 1.0, 2.0),  # created by the statement
+            Seen(MIGRATION, None, "EXCLUSIVE", True, 1.0, 2.0),
+        ],
+        RELATIONS,
+        Window(1.0, 2.0, is_held=False),
+    )
+    assert times == {"orders": pytest.approx(500)}
+
+
+def test_a_lock_grows_if_the_runs_on_the_larger_tables_held_it_longer() -> None:
+    small = [Run(50, {}, {"orders": ms, "users": 2.0}) for ms in (4, 5, 6, 5, 4)]
+    large = [Run(90, {}, {"orders": ms, "users": 2.1}) for ms in (40, 50, 60, 50, 40)]
+    timing = compare(small, large, {ORDERS: 10}, {ORDERS: 100}, {ORDERS: 1000})
+    assert timing.lock_growth == {"orders": Growth.GROWS, "users": Growth.CONSTANT}
