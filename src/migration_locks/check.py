@@ -7,6 +7,7 @@ from functools import partial
 import psycopg
 
 from migration_locks.catalog import Table, describe_schema, read_tables
+from migration_locks.errors import NotPossibleError
 from migration_locks.evidence import Scene, observe, queue_up
 from migration_locks.migration import LIMITS, Failure, Migration, Step, rehearse
 from migration_locks.needs import Needs, adapt, find_needs
@@ -25,7 +26,7 @@ from migration_locks.safer import Change, Recorder, Way, find_way
 from migration_locks.samples import LARGE, SMALL, Sample, plan_rows, prepare, real_sizes
 from migration_locks.sandbox import Sandbox
 from migration_locks.schema import load_schema
-from migration_locks.sqltext import Statement, split
+from migration_locks.sqltext import SqlTextError, Statement, split
 from migration_locks.timing import ROUNDS, Run, compare, run_once
 
 _MOST_ADAPTATIONS = 8
@@ -38,8 +39,8 @@ _ALONE_COST = (
 Progress = Callable[[str], None]
 
 
-class CheckError(RuntimeError):
-    """The check can't go on, for a reason the user can do something about."""
+class CheckError(NotPossibleError):
+    """The check started, but could not be finished."""
 
 
 @dataclass(frozen=True)
@@ -55,7 +56,7 @@ def run_check(request: Request, sandbox: Sandbox, progress: Progress) -> Report:
     """Check a migration inside a running sandbox."""
     schema, statements = split(request.schema), split(request.migration)
     if not statements:
-        raise CheckError("There is no statement in the migration.")
+        raise SqlTextError("There is no statement in the migration.")
     with Observer(sandbox) as observer:
         check = _Check(sandbox, observer, progress)
         check.load(schema, request.sizes)

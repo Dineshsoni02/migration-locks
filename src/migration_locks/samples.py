@@ -4,6 +4,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 
 from migration_locks.catalog import Table, plain, read_tables
+from migration_locks.errors import InputError
 from migration_locks.rows import Demands, fill
 from migration_locks.sandbox import Sandbox
 
@@ -14,7 +15,7 @@ _MOST_ROWS = 5 * LARGE  # of all tables together
 _UNUSED = 100  # rows for a table that the migration doesn't use
 
 
-class UnknownTableError(ValueError):
+class UnknownTableError(InputError):
     """A size was given for a table that isn't in the schema."""
 
 

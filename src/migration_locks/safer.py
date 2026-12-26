@@ -20,7 +20,7 @@ from migration_locks.migration import Step
 from migration_locks.sandbox import Connection
 from migration_locks.sqltext import Token, read_name, split, split_at_commas
 
-_BATCH_ROWS = 5000
+_BATCH_ROWS = 1000
 _NOT_NULL_CAN_WAIT = 18  # the first version with NOT NULL ... NOT VALID
 _CAN_REPACK = 19
 

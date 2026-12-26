@@ -14,8 +14,6 @@ from typing import Self
 
 from migration_locks.sandbox import Connection, Sandbox
 
-NOW = "extract(epoch FROM clock_timestamp())::float8"  # in seconds, on the server
-
 _CLOCK_TOLERANCE_SECONDS = 0.1
 _CLOCK_TOLERANCE_SHARE = 0.05
 _TRIES = 4
@@ -113,9 +111,27 @@ class Observer:
             self._clock_was_set = True
 
     def _now(self) -> float:
-        row = self._control.execute(f"SELECT {NOW}").fetchone()
+        row = self._control.execute(
+            "SELECT extract(epoch FROM clock_timestamp())::float8"
+        ).fetchone()
         assert row is not None
         return float(row[0])
+
+    def last_statement(self, pid: int) -> tuple[float, float]:
+        """Return when the last statement of a session began and ended.
+
+        Postgres notes both. Asking for the time before and after the statement would
+        measure the way into the container as well, which sometimes takes 40 ms.
+        """
+        row = self._control.execute(
+            """
+            SELECT extract(epoch FROM query_start)::float8, extract(epoch FROM state_change)::float8
+            FROM pg_stat_activity WHERE pid = %s
+            """,
+            [pid],
+        ).fetchone()
+        assert row is not None
+        return row[0], row[1]
 
     def is_waiting(self, pid: int) -> bool:
         waiting = "SELECT FROM pg_locks WHERE pid = %s AND NOT granted"

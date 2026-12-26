@@ -14,7 +14,8 @@ CREATE TABLE users (
 CREATE TABLE orders (
     id bigserial PRIMARY KEY,
     user_id bigint NOT NULL,
-    status text NOT NULL CHECK (status IN ('new', 'paid', 'shipped')),
+    status text NOT NULL
+        CHECK (status IN ('new', 'paid', 'shipped')),
     total numeric(10, 2) NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -66,21 +67,24 @@ EXAMPLES = (
         "Add a foreign key",
         _SHOP,
         "ALTER TABLE orders\n"
-        "    ADD CONSTRAINT orders_user_id_fkey FOREIGN KEY (user_id) REFERENCES users;\n",
+        "    ADD CONSTRAINT orders_user_id_fkey\n"
+        "    FOREIGN KEY (user_id) REFERENCES users;\n",
     ),
     Example(
         "default",
         "Add a column with a default",
         _SHOP,
         "ALTER TABLE orders ADD COLUMN note text NOT NULL DEFAULT '';\n"
-        "ALTER TABLE orders ADD COLUMN public_id uuid NOT NULL DEFAULT gen_random_uuid();\n",
+        "ALTER TABLE orders\n"
+        "    ADD COLUMN public_id uuid NOT NULL DEFAULT gen_random_uuid();\n",
     ),
     Example(
         "type",
         "Change a type",
         _SHOP,
         "ALTER TABLE orders ALTER COLUMN total TYPE numeric(12, 2);\n"
-        "ALTER TABLE orders ALTER COLUMN total TYPE bigint USING total * 100;\n",
+        "ALTER TABLE orders\n"
+        "    ALTER COLUMN total TYPE bigint USING total * 100;\n",
     ),
     Example(
         "transaction",

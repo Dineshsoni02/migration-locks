@@ -1,0 +1,23 @@
+<div class="progress" hx-get="/checks/{{ job.id }}/progress" hx-trigger="every 1s" hx-swap="outerHTML">
+  <p class="now" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    {% if job.is_stopping %}
+    Stopping
+    {% elif job.state == "waiting" %}
+    Waiting for {{ "another check" if ahead <= 1 else ahead ~ " other checks" }}
+    {% else %}
+    {{ job.messages[-1].text if job.messages else "Starting" }}
+    {% endif %}
+  </p>
+  <div class="actions">
+    <form method="post" action="/checks/{{ job.id }}/stop">
+      <button type="submit"{% if job.is_stopping %} disabled{% endif %}>Stop the check</button>
+    </form>
+    <span class="hint">{{ "%.0f" | format(job.seconds()) }} s so far</span>
+  </div>
+  <ol class="done" reversed>
+    {% for text, seconds in job.finished_messages() | reverse %}
+    <li><span>{{ text }}</span> <span class="amount">{{ "%.1f" | format(seconds) }} s</span></li>
+    {% endfor %}
+  </ol>
+</div>

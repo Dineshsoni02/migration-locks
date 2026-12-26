@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Checking – migration-locks{% endblock %}
+{% block head %}
+{% if not job.is_finished %}
+<noscript><meta http-equiv="refresh" content="2"></noscript>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if job.state == "stopped" %}
+<h1>The check was stopped</h1>
+<p class="lead">Its database is gone, and nothing was kept.</p>
+<p class="actions"><a class="button main" href="/?again={{ job.id }}">Back to the input</a></p>
+{% elif job.state == "failed" %}
+<h1>The check could not be finished</h1>
+<p class="problem">{{ job.error }}</p>
+<p class="actions"><a class="button main" href="/?again={{ job.id }}">Back to the input</a></p>
+{% else %}
+<h1>Checking the migration</h1>
+{% include "_progress.html" %}
+<p class="problem" id="no-answer" role="alert" hidden>
+  The server doesn't answer. Is migration-locks still running in its terminal?
+</p>
+{% endif %}
+{% endblock %}

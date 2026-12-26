@@ -8,6 +8,7 @@ from migration_locks.report import Report, SaferWay, StepReport, Verdict
 from migration_locks.wording import (
     describe_blocking,
     describe_failure,
+    describe_locks,
     describe_queue,
     describe_time,
     describe_transactions,
@@ -71,13 +72,8 @@ def _describe_evidence(report: Report, step: StepReport) -> list[str]:
     lines: list[str] = []
     evidence, timing, queue = step.evidence, step.timing, step.queue
     if evidence:
-        locks = [
-            f"{lock.mode} on {lock.relation}"
-            + (f" (since statement {lock.taken_by})" if lock.taken_by != step.number else "")
-            for lock in evidence.locks
-            if lock.kind != "index"
-        ]
-        lines += _wrap(f"Locks: {', '.join(locks)}") if locks else []
+        locks = describe_locks(step)
+        lines += _wrap(f"Locks: {'; '.join(locks)}") if locks else []
         if evidence.rewritten:
             lines += _wrap(f"Written anew: {listed(evidence.rewritten)}")
         if evidence.emptied:

@@ -8,6 +8,8 @@ import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
+from migration_locks.errors import InputError
+
 _TOKEN = re.compile(
     r"""
       (?P<space>\s++|--[^\n]*+)
@@ -29,7 +31,7 @@ _TRANSACTION_WORDS = {
 }  # fmt: skip
 
 
-class SqlTextError(ValueError):
+class SqlTextError(InputError):
     """The text can't be split into statements."""
 
 

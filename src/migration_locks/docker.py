@@ -3,8 +3,10 @@
 import subprocess
 import sys
 
+from migration_locks.errors import NotPossibleError
 
-class DockerMissingError(RuntimeError):
+
+class DockerMissingError(NotPossibleError):
     """There is no docker command on this computer."""
 
 

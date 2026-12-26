@@ -23,6 +23,7 @@ from migration_locks.text import as_json, as_text
 from migration_locks.wording import (
     describe_blocking,
     describe_failure,
+    describe_growth,
     describe_queue,
     describe_time,
     duration,
@@ -105,13 +106,19 @@ def test_joins_tables_that_are_blocked_in_the_same_way() -> None:
 
 def test_gives_an_estimate_only_if_the_time_grows() -> None:
     assert describe_time(SLOW, SIZES) == (
-        "The time grows with the table: 10 ms with 10,000 rows, 60 ms with 100,000. "
-        "In proportion, your size takes about 28 s."
+        "10 ms with 10,000 rows, 60 ms with 100,000. "
+        "The time grows with the table: about 28 s with your size."
     )
-    assert "doesn't grow" in describe_time(QUICK, SIZES)
+    as_small_as_tested = replace(SLOW, expected_ms=60.0)
+    assert describe_growth(as_small_as_tested) == "The time grows with the table."
+    assert describe_growth(QUICK) == "The time doesn't grow with the table."
+
+
+def test_says_how_far_the_times_scatter() -> None:
     scattered = Timing((5.0,) * 5, (4.0, 50.0, 50.0, 50.0, 90.0), 0, 0, Growth.UNCLEAR, None)
-    assert "too much for a conclusion" in describe_time(scattered, SIZES)
-    assert "4.0 ms to 90 ms" in describe_time(scattered, SIZES)
+    assert describe_growth(scattered) == (
+        "The times scatter too much for a conclusion, from 4.0 ms to 90 ms on the larger tables."
+    )
 
 
 def test_explains_the_queue_and_what_limits_it() -> None:

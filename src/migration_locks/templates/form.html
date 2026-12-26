@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>What does this migration block?</h1>
+<p class="lead">
+  The migration runs in a throwaway Postgres with generated rows. While a statement holds its
+  locks, other sessions try to read, insert and update, and you see which of them had to wait.
+</p>
+
+<nav class="examples" aria-label="Examples">
+  <span>Start with an example:</span>
+  <ul>
+    {% for known in examples %}
+    <li><a href="/?example={{ known.key }}"{% if known.key == example %} aria-current="true"{% endif %}>{{ known.title }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<form method="post" action="/checks" autocomplete="off">
+  {% if error %}
+  <p class="problem" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <div class="editors">
+    <div class="field">
+      <label for="schema">Schema before the migration</label>
+      <p class="hint" id="schema-hint">For example the output of <code>pg_dump --schema-only</code></p>
+      <textarea id="schema" name="schema" rows="18" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="schema-hint">
+{{ input.schema }}</textarea>
+    </div>
+    <div class="field">
+      <label for="migration">Migration</label>
+      <p class="hint" id="migration-hint">SQL statements, each ending with a semicolon</p>
+      <textarea id="migration" name="migration" rows="18" spellcheck="false" autocapitalize="off" wrap="off" required aria-describedby="migration-hint">
+{{ input.migration }}</textarea>
+    </div>
+  </div>
+
+  <div class="options">
+    <fieldset>
+      <legend>Rough size of the real tables</legend>
+      <div id="sizes" hx-post="/sizes" hx-trigger="input delay:400ms from:#schema" hx-include="closest form" hx-sync="this:replace">
+        {% include "_sizes.html" %}
+      </div>
+    </fieldset>
+
+    <div>
+      <fieldset>
+        <legend>Postgres version</legend>
+        <div class="choices">
+          {% for version in versions | reverse %}
+          <label><input type="radio" name="version" value="{{ version }}"{% if version == input.version %} checked{% endif %}><span>{{ version }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Transaction</legend>
+        <label class="check">
+          <input type="checkbox" name="together"{% if input.in_one_transaction %} checked{% endif %}>
+          <span>Run all statements in one transaction
+            <small>Rails, Django and Flyway do that unless they are told otherwise.</small>
+          </span>
+        </label>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="go">
+    <button type="submit" class="main">Run the check</button>
+    <p class="hint">The first check with a version downloads its Postgres image.</p>
+  </div>
+</form>
+{% endblock %}

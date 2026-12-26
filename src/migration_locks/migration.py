@@ -7,7 +7,6 @@ import psycopg
 from psycopg.errors import ActiveSqlTransaction, InvalidTransactionTermination
 from psycopg.pq import TransactionStatus
 
-from migration_locks.observer import NOW
 from migration_locks.sandbox import Connection
 from migration_locks.sqltext import Statement
 
@@ -65,11 +64,10 @@ class MigrationSession:
         """Tell whether locks of earlier statements are still held."""
         return self.connection.info.transaction_status != TransactionStatus.IDLE
 
-    def run(self, step: Step) -> tuple[float, float]:
-        """Run a statement and return when it began and ended, on the clock of the server.
+    def run(self, step: Step) -> None:
+        """Run a statement. If it needs a transaction, that stays open until settle().
 
-        A transaction that was opened for this statement stays open until settle() is
-        called, because its locks are only visible until then.
+        Its locks can only be seen until then.
         """
         if self._in_one_transaction and not self._began:
             self.connection.execute("BEGIN")
@@ -78,17 +76,7 @@ class MigrationSession:
         if needs_own:
             self.connection.execute("BEGIN")
         self._for_one_statement = needs_own
-        is_alone = not self.is_open
-        # Sent in one go, so that the way into the container isn't part of the time.
-        with self.connection.pipeline() as pipeline:
-            began = self.connection.execute(f"SELECT {NOW}")
-            if is_alone:
-                pipeline.sync()
-            self.connection.execute(step.statement.text)
-            if is_alone:
-                pipeline.sync()
-            ended = self.connection.execute(f"SELECT {NOW}")
-        return _number(began), _number(ended)
+        self.connection.execute(step.statement.text)
 
     def settle(self) -> None:
         """End the transaction that was opened for the last statement alone."""
@@ -163,9 +151,3 @@ def _failure(connection: Connection, number: int, error: psycopg.Error, kept_unt
         kept_until=kept_until,
         invalid_indexes=tuple(name for (name,) in invalid),
     )
-
-
-def _number(cursor: psycopg.Cursor[tuple[object, ...]]) -> float:
-    row = cursor.fetchone()
-    assert row is not None
-    return float(str(row[0]))

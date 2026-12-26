@@ -1,0 +1,13 @@
+{% for table, rows in input.tables() %}
+<div class="size">
+  <label for="rows-{{ loop.index }}">{{ table }}</label>
+  <input type="hidden" name="table" value="{{ table }}">
+  <select id="rows-{{ loop.index }}" name="rows">
+    {% for choice in size_choices %}
+    <option value="{{ choice }}"{% if choice == rows %} selected{% endif %}>{{ wording.rows(choice) }} rows</option>
+    {% endfor %}
+  </select>
+</div>
+{% else %}
+<p class="hint">The tables appear here as soon as the schema has a <code>CREATE TABLE</code>.</p>
+{% endfor %}

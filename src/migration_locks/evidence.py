@@ -131,7 +131,8 @@ def _observe_step(
         patience = LITTLE_PATIENCE_MS if step.runs_alone else PATIENCE_MS
         stage.traffic.start(stage.probes, patience)
         stage.traffic.wait_for_round(after=0.1)
-        began, ended = stage.session.run(step)
+        stage.session.run(step)
+        began, ended = stage.observer.last_statement(stage.pid)
         window = Window(began, ended, is_held=stage.session.is_open)
         if window.is_held:
             stage.traffic.wait_for_round(after=ended)

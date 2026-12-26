@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% from "_icon.html" import icon, verdict with context %}
+{% set report = job.report %}
+{% block title %}{{ wording.summarize(report) }}{% endblock %}
+
+{% macro runs(step) %}
+{% for strip in view.strips(step, report) %}
+<div class="strip">
+  <span class="label">{{ strip.label }}</span>
+  <svg role="img" aria-label="{{ strip.dots | map(attribute=1) | join(', ') }}">
+    <line class="axis" x1="0" x2="100%" y1="50%" y2="50%"/>
+    <line class="median" x1="{{ strip.middle }}%" x2="{{ strip.middle }}%" y1="0" y2="100%"/>
+    {% for position, time in strip.dots %}
+    <circle cx="{{ position }}%" cy="50%" r="4"><title>{{ time }}</title></circle>
+    {% endfor %}
+  </svg>
+  <span class="amount">{{ strip.median }}</span>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro waits(step) %}
+{% set tables = view.tables_of(step) %}
+{% if tables %}
+<div class="scroll">
+  <table class="waits">
+    <thead>
+      <tr><td></td>{% for cell in tables[0][1] %}<th scope="col">{{ cell.action }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for table, cells in tables %}
+      <tr>
+        <th scope="row">{{ table }}</th>
+        {% for cell in cells %}
+        <td data-action="{{ cell.action }}"><span class="state">{{ icon(cell.kind) }} {{ cell.text }}</span></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% set others = view.count_others(step) %}
+{% if others %}
+<p class="hint">
+  {% if tables %}Nothing had to wait on the {{ "other table" if others == 1 else others ~ " other tables" }}.
+  {% else %}Reading and writing went through on every table.{% endif %}
+</p>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+<h1>{{ wording.summarize(report) }}</h1>
+<p class="lead">
+  Postgres {{ report.postgres }}. {{ wording.describe_transactions(report) }}
+  {% if report.sizes %}
+  Tested with generated rows:
+  {% for size in report.sizes %}
+  {{ size.label }} {{ "{:,}".format(size.large) }} (yours: {{ wording.rows(size.yours) }}){{ "." if loop.last else "," }}
+  {% endfor %}
+  {% endif %}
+</p>
+<p class="actions">
+  <a class="button" href="/?again={{ job.id }}">Change the input</a>
+  <a class="button" href="/checks/{{ job.id }}.json">Download as JSON</a>
+</p>
+
+{% if report.steps | length > 1 %}
+<ol class="overview" aria-label="Overview">
+  {% for step in report.steps %}
+  <li>
+    <span class="number">{{ step.number }}</span>
+    <a class="sql" href="#statement-{{ step.number }}">{{ step.sql }}</a>
+    {% if not step.has_run %}
+    <span class="hint">Not run</span>
+    {% elif step.is_setting %}
+    <span class="hint">Setting</span>
+    {% else %}
+    {{ verdict(step) }}
+    {% endif %}
+    <span class="amount">
+      {% if step.verdict == "blocks for long" %}{{ wording.describe_expected(step.timing) }}{% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% for step in report.steps %}
+<section class="statement" id="statement-{{ step.number }}">
+  <h2><span class="number">{{ step.number }}</span>
+    {% if not step.has_run %}<span class="hint">Not run, because a statement before it fails</span>
+    {% elif step.is_setting %}<span class="hint">Only changes a setting or the transaction</span>
+    {% else %}{{ verdict(step) }}{% endif %}
+  </h2>
+  <pre class="sql" tabindex="0"><code>{{ step.sql }}</code></pre>
+
+  {% if step.failure %}
+  <div class="problem">
+    <p><strong>{{ step.failure.message }}</strong></p>
+    {% if step.failure.detail %}<p>{{ step.failure.detail }}</p>{% endif %}
+  </div>
+  <p>{{ wording.describe_failure(report) }}</p>
+  {% elif step.evidence and step.timing %}
+  <div class="evidence">
+    <div>
+      <h3>What other sessions saw</h3>
+      {{ waits(step) }}
+    </div>
+    <div>
+      <h3>How long it took, five runs each</h3>
+      {{ runs(step) }}
+      <p>{{ wording.describe_growth(step.timing) }}</p>
+    </div>
+  </div>
+
+  <dl class="facts">
+    {% set locks = wording.describe_locks(step) %}
+    {% if locks %}
+    <dt>Locks</dt>
+    <dd>
+      <ul>
+        {% for lock in locks %}
+        <li>{{ lock }}</li>
+        {% endfor %}
+      </ul>
+    </dd>
+    {% endif %}
+    {% if step.evidence.rewritten %}
+    <dt>Written anew</dt>
+    <dd>{{ wording.listed(step.evidence.rewritten) }}</dd>
+    {% endif %}
+    {% if step.evidence.emptied %}
+    <dt>Emptied</dt>
+    <dd>{{ wording.listed(step.evidence.emptied) }}</dd>
+    {% endif %}
+    {% if step.queue and step.queue.waits %}
+    <dt>Behind an open transaction</dt>
+    <dd>{{ wording.describe_queue(step.queue) }}</dd>
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  {% set way = safer.get(step.number) %}
+  {% if way %}
+  <div class="safer">
+    <h3>{{ "Safer way, tested" if way.steps else "Safer way" }}</h3>
+    <p><strong>{{ way.title }}.</strong> {{ way.cost }}</p>
+    {% if way.problem %}
+    <p class="problem">It doesn't work here: {{ way.problem }}</p>
+    {% endif %}
+    {% if way.steps %}
+    {% for other in way.steps %}
+    <div class="other">
+      <pre class="sql" tabindex="0"><code>{{ other.sql }};</code></pre>
+      <p>{{ verdict(other) }} {{ wording.describe_blocking(other) }}</p>
+    </div>
+    {% endfor %}
+    <h4>Longest wait of another query, {{ "{:,}".format(report.sizes | map(attribute="large") | max) }} rows</h4>
+    {% for bar in view.comparison(step, way) %}
+    <div class="strip">
+      <span class="label">{{ bar.label }}</span>
+      <svg class="bar {{ bar.kind }}" aria-hidden="true">
+        {% if bar.width %}
+        <rect width="{{ "%.2f" | format(bar.width) }}%" height="100%" rx="4"/><rect width="4" height="100%"/>
+        {% endif %}
+      </svg>
+      <span class="amount">{{ bar.value }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section class="notes">
+  <h2>Keep in mind</h2>
+  <ul>
+    {% for note in report.notes %}
+    <li>{{ note }}</li>
+    {% endfor %}
+    {% if report.safer and not report.has_same_result %}
+    <li>The safer statements don't end with exactly the same schema.</li>
+    {% endif %}
+    <li>The rows are generated, not yours. They respect the types and constraints of the schema.</li>
+    <li>The times are from this computer, with all files in memory and no other load on the database.
+      Compare them with each other, not with your server.</li>
+    <li>What a lock mode conflicts with is in the
+      <a href="https://www.postgresql.org/docs/{{ job.request.version }}/explicit-locking.html" rel="noreferrer">documentation of Postgres</a>.</li>
+  </ul>
+</section>
+{% endblock %}

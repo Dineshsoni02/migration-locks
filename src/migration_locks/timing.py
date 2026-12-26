@@ -41,7 +41,8 @@ def run_once(observer: Observer, database: str, migration: Migration) -> list[Ru
                 start_counting(connection)
             before = touched_rows(connection, is_finished=step.runs_alone)
             with observer.watching_clock():
-                began, ended = session.run(step)
+                session.run(step)
+                began, ended = observer.last_statement(connection.info.backend_pid)
             after = touched_rows(connection, is_finished=step.runs_alone)
             session.settle()
             touched = {oid: n - before.get(oid, 0) for oid, n in after.items()}

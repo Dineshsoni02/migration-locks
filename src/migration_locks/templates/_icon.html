@@ -1,0 +1,20 @@
+{% macro icon(kind) %}
+<svg class="icon {{ kind }}" viewBox="0 0 16 16" aria-hidden="true">
+{% if kind == "long" %}
+  <path class="shape" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1z"/><path class="sign" d="M4.5 8h7"/>
+{% elif kind == "fails" %}
+  <path class="shape" d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1z"/><path class="sign" d="m5.5 5.5 5 5m0-5-5 5"/>
+{% elif kind == "brief" %}
+  <circle class="shape" cx="8" cy="8" r="7"/><path class="sign" d="M8 4.2V8l2.6 1.6"/>
+{% elif kind == "clear" %}
+  <circle class="shape" cx="8" cy="8" r="7"/><path class="sign" d="m4.8 8.3 2.2 2.2 4.2-4.7"/>
+{% else %}
+  <circle class="shape" cx="8" cy="8" r="7"/><path class="sign" d="M5 8h6"/>
+{% endif %}
+</svg>
+{% endmacro %}
+
+{% macro verdict(step) %}
+{% set kind = view.kind_of(step.verdict) %}
+<span class="verdict {{ kind }}">{{ icon(kind) }} {{ step.verdict | capitalize }}</span>
+{% endmacro %}

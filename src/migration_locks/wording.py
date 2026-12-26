@@ -5,6 +5,7 @@ from statistics import median
 
 from migration_locks.report import (
     LONG_MS,
+    Effect,
     Growth,
     Outcome,
     Queue,
@@ -39,18 +40,23 @@ def listed(words: Iterable[str]) -> str:
     return f"{', '.join(most)} and {last}" if most else last
 
 
-def blocked_ms(step: StepReport) -> float:
-    """Return how long a query had to wait at most, on the larger tables.
+def waited_ms(step: StepReport, effect: Effect) -> float:
+    """Return how long a query had to wait on the larger tables.
 
-    In a transaction that is the time of the statement itself, measured without the
-    sessions that watch and disturb it.
+    A lock that is held to the end of a transaction lasts as long as the statement itself.
+    That time was measured without the sessions that watch and disturb it.
     """
-    if not step.evidence or not step.timing:
+    if effect.outcome not in (Outcome.WAITS, Outcome.BRIEFLY):
         return 0
-    waits = [e for e in step.evidence.effects if e.outcome in (Outcome.WAITS, Outcome.BRIEFLY)]
-    if waits and not step.runs_alone:
+    if step.timing and not step.runs_alone:
         return median(step.timing.large_ms)
-    return max((effect.longest_ms for effect in waits), default=0)
+    return effect.longest_ms
+
+
+def blocked_ms(step: StepReport) -> float:
+    """Return the longest wait of any query."""
+    effects = step.evidence.effects if step.evidence else ()
+    return max((waited_ms(step, effect) for effect in effects), default=0)
 
 
 def describe_blocking(step: StepReport) -> str:
@@ -68,22 +74,42 @@ def describe_blocking(step: StepReport) -> str:
     )
 
 
+def describe_locks(step: StepReport) -> list[str]:
+    """Name each lock on a table, and the statement that took it if that was an earlier one."""
+    tables: dict[tuple[str, int], list[str]] = {}
+    for lock in step.evidence.locks if step.evidence else ():
+        if lock.kind != "index":
+            tables.setdefault((lock.mode, lock.taken_by), []).append(lock.relation)
+    return [
+        f"{mode} on {listed(sorted(names))}"
+        + (f", held since statement {taken_by}" if taken_by != step.number else "")
+        for (mode, taken_by), names in tables.items()
+    ]
+
+
+def describe_growth(timing: Timing) -> str:
+    """Say whether the time grows with the table, and to what."""
+    if timing.growth == Growth.CONSTANT:
+        return "The time doesn't grow with the table."
+    if timing.growth == Growth.UNCLEAR:
+        spread = f"{duration(min(timing.large_ms))} to {duration(max(timing.large_ms))}"
+        return f"The times scatter too much for a conclusion, from {spread} on the larger tables."
+    expected = describe_expected(timing)
+    return f"The time grows with the table{f': {expected}' if expected else ''}."
+
+
+def describe_expected(timing: Timing) -> str:
+    """Estimate the time on the real tables, unless they are about as small as the tested ones."""
+    if timing.expected_ms is None or timing.expected_ms < max(timing.large_ms) * 2:
+        return ""
+    return f"about {duration(timing.expected_ms)} with your size"
+
+
 def describe_time(timing: Timing, sizes: Sequence[TableSize]) -> str:
     small = max((size.small for size in sizes), default=0)
     large = max((size.large for size in sizes), default=0)
     fast, slow = duration(median(timing.small_ms)), duration(median(timing.large_ms))
-    if small == large:
-        return f"It takes {slow} with {large:,} rows."
-    both = f"{fast} with {small:,} rows, {slow} with {large:,}"
-    if timing.growth == Growth.CONSTANT:
-        return f"The time doesn't grow with the table: {both}."
-    if timing.growth == Growth.UNCLEAR:
-        spread = f"{duration(min(timing.large_ms))} to {duration(max(timing.large_ms))}"
-        return f"The times scatter too much for a conclusion: {both} ({spread})."
-    sentence = f"The time grows with the table: {both}."
-    if timing.expected_ms and timing.expected_ms > max(timing.large_ms) * 2:
-        sentence += f" In proportion, your size takes about {duration(timing.expected_ms)}."
-    return sentence
+    return f"{fast} with {small:,} rows, {slow} with {large:,}. {describe_growth(timing)}"
 
 
 def describe_queue(queue: Queue) -> str:

@@ -13,6 +13,7 @@ from typing import Any, Self
 import psycopg
 
 from migration_locks import docker
+from migration_locks.errors import NotPossibleError
 from migration_locks.tunnel import Tunnel
 
 VERSIONS = (19, 18, 17, 16, 15)
@@ -53,7 +54,7 @@ wait $server
 """
 
 
-class SandboxError(RuntimeError):
+class SandboxError(NotPossibleError):
     """The throwaway database can't be started or has stopped."""
 
 

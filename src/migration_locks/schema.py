@@ -6,6 +6,7 @@ from collections.abc import Sequence
 import psycopg
 from psycopg.errors import FeatureNotSupported, UndefinedFile, UndefinedObject
 
+from migration_locks.errors import InputError
 from migration_locks.sandbox import Connection
 from migration_locks.sqltext import Statement
 
@@ -13,7 +14,7 @@ _MISSING_ROLE = re.compile(r'role "(?P<name>.+)" does not exist')
 _MOST_ROLES = 100
 
 
-class SchemaError(ValueError):
+class SchemaError(InputError):
     """The schema can't be loaded as it is."""
 
 

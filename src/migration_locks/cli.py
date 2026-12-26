@@ -8,13 +8,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from migration_locks.check import CheckError, Request, run_check
-from migration_locks.docker import DockerMissingError
+from migration_locks.check import Request, run_check
+from migration_locks.errors import InputError, NotPossibleError
 from migration_locks.report import Report, Verdict
-from migration_locks.samples import UnknownTableError
-from migration_locks.sandbox import VERSIONS, Sandbox, SandboxError
-from migration_locks.schema import SchemaError
-from migration_locks.sqltext import SqlTextError
+from migration_locks.sandbox import VERSIONS, Sandbox
 from migration_locks.text import as_json, as_text
 
 OK, BLOCKS, WRONG_INPUT, FAILS, NOT_POSSIBLE, STOPPED = 0, 1, 2, 3, 4, 130
@@ -40,10 +37,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
     except KeyboardInterrupt:
         _say("Stopped.")
         return STOPPED
-    except (SchemaError, SqlTextError, UnknownTableError, OSError) as error:
+    except (InputError, OSError) as error:
         _say(str(error))
         return WRONG_INPUT
-    except (CheckError, SandboxError, DockerMissingError) as error:
+    except NotPossibleError as error:
         _say(str(error))
         return NOT_POSSIBLE
     return code
@@ -74,7 +71,7 @@ def _serve(options: argparse.Namespace) -> int:
 
     from migration_locks.web import create_app  # noqa: PLC0415
 
-    uvicorn.run(create_app(options.port), host="127.0.0.1", port=options.port, log_level="warning")
+    uvicorn.run(create_app(), host="127.0.0.1", port=options.port, log_level="warning")
     return OK
 
 
