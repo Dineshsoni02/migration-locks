@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from migration_locks import docker
@@ -52,7 +53,7 @@ class Tunnel:
             assert process.stdin and process.stdout
             for read, write, close in (
                 (client.recv, process.stdin.write, process.stdin.close),
-                (process.stdout.read, client.sendall, client.close),
+                (process.stdout.read, client.sendall, partial(_hang_up, client)),
             ):
                 threading.Thread(target=_copy, args=(read, write, close), daemon=True).start()
 
@@ -65,6 +66,16 @@ def _copy(
             write(data)
     with contextlib.suppress(OSError):
         close()
+
+
+def _hang_up(client: socket.socket) -> None:
+    """Tell the client that the connection is over.
+
+    On Linux, close() alone has no effect as long as another thread waits in recv().
+    """
+    with contextlib.suppress(OSError):
+        client.shutdown(socket.SHUT_RDWR)
+    client.close()
 
 
 def _listen(path: Path) -> socket.socket:
