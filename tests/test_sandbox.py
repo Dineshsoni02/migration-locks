@@ -10,6 +10,11 @@ from migration_locks.sandbox import Sandbox, SandboxError
 
 pytestmark = pytest.mark.docker
 
+if sys.platform == "win32":
+    OWN_GROUP, CTRL_C = subprocess.CREATE_NEW_PROCESS_GROUP, signal.CTRL_BREAK_EVENT
+else:
+    OWN_GROUP, CTRL_C = 0, signal.SIGINT
+
 HOLD_OPEN = """
 import sys, time
 from migration_locks.sandbox import Sandbox
@@ -84,10 +89,8 @@ def test_stopping_from_another_thread_ends_the_connections() -> None:
 
 @pytest.mark.parametrize("how", ["kill", "interrupt"])
 def test_the_container_disappears_with_the_program(how: str) -> None:
-    flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
-    process = subprocess.Popen(
-        [sys.executable, "-c", HOLD_OPEN], stdout=subprocess.PIPE, text=True, creationflags=flags
-    )
+    command = [sys.executable, "-c", HOLD_OPEN]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, creationflags=OWN_GROUP)
     assert process.stdout is not None
     container = process.stdout.readline().strip()
     assert exists(container)
@@ -95,7 +98,7 @@ def test_the_container_disappears_with_the_program(how: str) -> None:
     if how == "kill":
         process.kill()
     else:
-        process.send_signal(signal.CTRL_BREAK_EVENT if sys.platform == "win32" else signal.SIGINT)
+        process.send_signal(CTRL_C)
 
     assert wait_until_gone(container)
     process.wait(20)
