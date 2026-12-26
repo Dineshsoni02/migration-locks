@@ -147,7 +147,7 @@ def test_a_very_short_lock_is_reported_whether_or_not_a_query_hits_it(
         [evidence] = watch(
             observer, scene, "ALTER TABLE events DETACH PARTITION events_2024 CONCURRENTLY"
         )
-        if locks(evidence)["events_2024"] == "ACCESS EXCLUSIVE":
+        if locks(evidence).get("events_2024") == "ACCESS EXCLUSIVE":
             seen += 1
             outcomes = {e.action: e.outcome for e in evidence.effects if e.table == "events_2024"}
             assert set(outcomes) == set(ALL)
@@ -240,8 +240,8 @@ def test_a_run_is_repeated_if_the_observer_was_held_up(
             watch.gaps.append((0, float("inf")))
 
     monkeypatch.setattr(observer, "watching_locks", watching_locks)
-    [evidence] = watch(observer, scene, "VACUUM notes")
-    assert locks(evidence)["notes"] == "SHARE UPDATE EXCLUSIVE"
+    [evidence] = watch(observer, scene, "VACUUM FULL users")
+    assert locks(evidence)["users"] == "ACCESS EXCLUSIVE"
 
 
 def test_the_observer_reports_when_it_did_not_look(observer: Observer) -> None:
