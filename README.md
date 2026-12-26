@@ -67,8 +67,9 @@ The code starts in [`check.py`](src/migration_locks/check.py). The core is
 
 ## Results
 
-Measured with generated rows on a laptop with Docker Desktop, by `uv run measurements/locks.py` and
-`uv run measurements/times.py`. Each takes about five minutes.
+Measured with generated rows on a laptop with Docker Desktop, by `locks.py`, `times.py` and
+`two_tables.py` in [measurements](measurements). Start them with `uv run measurements/locks.py`, for
+example. The first two take about five minutes each, the last one a minute.
 
 - **The locks match the documentation.** For 37 common statements with 43 documented locks on Postgres
   15.15 and 19.0, 82 of 84 comparisons agree in three out of three runs. Both differences are
@@ -81,7 +82,8 @@ Measured with generated rows on a laptop with Docker Desktop, by `uv run measure
 - **Growing or not:** 160 of 160 verdicts were right, for 16 statements with a known answer. In half
   of them nothing was counted, and the times had to decide. ([All statements](measurements/times.md))
 - **The time for the real size is a rough estimate.** Made from 10,000 and 100,000 rows, the one for a
-  million rows was between 0.7 and 1.3 times the measured time.
+  million rows was between 0.7 and 1.3 times the measured time. For a new foreign key from a large
+  table to a much smaller one, it was up to 2.2 times. ([All sizes](measurements/two_tables.md))
 
 ## Similar tools
 
@@ -102,7 +104,8 @@ statement runs at two table sizes, and a safer way has to pass the same test.
 
 - The rows are generated. The tool can't tell whether your real rows meet a new constraint.
 - The times are from your computer, with all files in memory and no other load. The time for the real
-  size is a straight line through two points.
+  size is a straight line through two points. If a statement reads two tables, a row of each counts
+  the same.
 - For a statement that can't run in a transaction, the longest wait is from a single run.
 - Deadlocks, and locks on single rows under real traffic, aren't tested.
 - Only extensions that come with the official Postgres image can be loaded, and no data from a dump.
