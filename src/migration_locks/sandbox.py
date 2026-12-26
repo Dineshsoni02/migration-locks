@@ -36,6 +36,8 @@ _SETTINGS = {
     "max_parallel_maintenance_workers": "0",
     "max_parallel_workers_per_gather": "0",
     "jit": "off",
+    # Otherwise two scans of the same large table may start at different places.
+    "synchronize_seqscans": "off",
 }
 
 # The container ends when its input is closed. The operating system closes it when this
@@ -99,9 +101,9 @@ class Sandbox:
             options=" ".join(f"-c {name}={value}" for name, value in settings.items()),
         )
 
-    def create(self, database: str) -> None:
+    def create(self, database: str, template: str = "template1") -> None:
         with self.connect() as admin:
-            admin.execute(f"CREATE DATABASE {database}")
+            admin.execute(f"CREATE DATABASE {database} TEMPLATE {template} STRATEGY file_copy")
 
     @contextlib.contextmanager
     def copy(self, database: str) -> Iterator[str]:
@@ -143,7 +145,7 @@ class Sandbox:
             *("run", "--rm", "--interactive", "--name", self.name),
             *("--label", "app=migration-locks"),
             *("--network", "none"),
-            *("--memory", _MEMORY, "--memory-swap", _MEMORY, "--cpus", "2"),
+            *("--memory", _MEMORY, "--memory-swap", _MEMORY),
             *("--pids-limit", "200"),
             *("--user", "postgres", "--cap-drop", "ALL", "--read-only"),
             *("--security-opt", "no-new-privileges"),
