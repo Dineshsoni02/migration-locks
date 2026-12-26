@@ -1,6 +1,6 @@
 import pytest
 
-from migration_locks.sqltext import SqlTextError, created_tables, split
+from migration_locks.sqltext import SqlTextError, conjuncts, created_tables, split
 
 
 def texts(sql: str) -> list[str]:
@@ -75,3 +75,19 @@ def test_finds_the_tables_a_schema_creates() -> None:
     """
 
     assert created_tables(schema) == ["users", 'app."Orders"', "events"]
+
+
+@pytest.mark.parametrize(
+    ("condition", "parts"),
+    [
+        ("((a > 0) AND (b > 0))", ["a > 0", "b > 0"]),
+        ("((a > 0) AND ((b > 0) AND (c = ')')))", ["a > 0", "b > 0", "c = ')'"]),
+        ("((a > 0) OR (b > 0))", ["((a > 0) OR (b > 0))"]),
+        ("(NOT ((a > 0) AND (b > 0)))", ["(NOT ((a > 0) AND (b > 0)))"]),
+        ("(a) = (b)", ["(a) = (b)"]),
+    ],
+)
+def test_splits_a_condition_at_its_outer_ands(condition: str, parts: list[str]) -> None:
+    assert [part.text.strip("()") for part in conjuncts(condition)] == [
+        p.strip("()") for p in parts
+    ]

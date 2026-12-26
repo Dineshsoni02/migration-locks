@@ -5,7 +5,7 @@ name, a comment, parentheses or a function body written as BEGIN ATOMIC ... END.
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 _TOKEN = re.compile(
@@ -101,6 +101,46 @@ def read_name(tokens: tuple[Token, ...], position: int) -> tuple[str, int]:
         else:
             break
     return ".".join(parts), position
+
+
+def conjuncts(condition: str) -> list[Statement]:
+    """Split a condition at its outermost ANDs, so that every part can be judged alone.
+
+    The condition has to come from Postgres, which writes BETWEEN as two comparisons.
+    """
+    [whole] = split(condition)
+    tokens = whole.tokens
+    while tokens[0].text == "(" and _closing(tokens, 0) == len(tokens) - 1:
+        tokens = tokens[1:-1]
+    parts: list[list[Token]] = [[]]
+    position = 0
+    while position < len(tokens):
+        token = tokens[position]
+        end = _closing(tokens, position) if token.text == "(" else position
+        if token.keyword == "OR":
+            return [whole]
+        if token.keyword == "AND":
+            parts.append([])
+        else:
+            parts[-1].extend(tokens[position : end + 1])
+        position = end + 1
+    if len(parts) == 1:
+        return [whole]
+    return [part for tokens in parts for part in conjuncts(_text(whole, tokens))]
+
+
+def _closing(tokens: Sequence[Token], opening: int) -> int:
+    """Find the parenthesis that closes the one at this position."""
+    depth = 0
+    for position in range(opening, len(tokens)):
+        depth += {"(": 1, ")": -1}.get(tokens[position].text, 0)
+        if depth == 0:
+            return position
+    return len(tokens)
+
+
+def _text(statement: Statement, tokens: list[Token]) -> str:
+    return statement.text[tokens[0].start : tokens[-1].end]
 
 
 def _statement(sql: str, tokens: list[Token]) -> Statement:
