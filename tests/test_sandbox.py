@@ -1,8 +1,11 @@
+import os
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+from collections.abc import Iterator
 
 import psycopg
 import pytest
@@ -107,10 +110,22 @@ def test_the_container_is_gone_when_closing_returns_even_if_another_thread_close
         assert not exists(box.name)
 
 
+@pytest.fixture
+def short_folder() -> Iterator[str]:
+    """For what a killed program leaves behind. The usual tmp_path is too long for a socket."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        yield folder
+
+
 @pytest.mark.parametrize("how", ["kill", "interrupt"])
-def test_the_container_disappears_with_the_program(how: str) -> None:
-    command = [sys.executable, "-c", HOLD_OPEN]
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, creationflags=OWN_GROUP)
+def test_the_container_disappears_with_the_program(how: str, short_folder: str) -> None:
+    process = subprocess.Popen(
+        [sys.executable, "-c", HOLD_OPEN],
+        stdout=subprocess.PIPE,
+        text=True,
+        creationflags=OWN_GROUP,
+        env={**os.environ, "TMPDIR": short_folder},
+    )
     assert process.stdout is not None
     container = process.stdout.readline().strip()
     assert exists(container)
