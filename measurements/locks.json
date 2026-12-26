@@ -1,0 +1,3478 @@
+{
+ "15.15": {
+  "ALTER TABLE orders ADD COLUMN note text": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders DROP COLUMN total": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders RENAME COLUMN total TO amount": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN total TYPE bigint": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN status SET DEFAULT 'new'": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE users ALTER COLUMN email DROP NOT NULL": [
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders ADD CHECK (user_id IS NOT NULL)": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ADD CONSTRAINT buyer FOREIGN KEY (user_id) REFERENCES users": [
+   {
+    "locks": {
+     "users_pkey": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "SHARE ROW EXCLUSIVE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "users": "SHARE ROW EXCLUSIVE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users_pkey": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "SHARE ROW EXCLUSIVE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders VALIDATE CONSTRAINT buyer": [
+   {
+    "locks": {
+     "users_pkey": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users_pkey": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN status SET STATISTICS 500": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders SET (fillfactor = 80)": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE notes DISABLE TRIGGER touched": [
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE events ATTACH PARTITION events_2027 FOR VALUES FROM ('2027-01-01') TO ('2028-01-01')": [
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE events DETACH PARTITION events_2025 CONCURRENTLY": [
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "events": [
+      "events_2025"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT"
+     ]
+    },
+    "reasons": {
+     "events": [
+      "events_2025"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT"
+     ]
+    },
+    "reasons": {
+     "events": [
+      "events_2025"
+     ]
+    }
+   }
+  ],
+  "CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')": [
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   }
+  ],
+  "DROP TABLE events_2025": [
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE",
+     "events_2025": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   }
+  ],
+  "CREATE TABLE refunds (order_id bigint REFERENCES orders)": [
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE INDEX ON orders (user_id)": [
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE INDEX CONCURRENTLY ON orders (user_id)": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "DROP INDEX orders_status": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER INDEX orders_status RENAME TO orders_state": [
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "REINDEX TABLE orders": [
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   }
+  ],
+  "REINDEX TABLE CONCURRENTLY orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "CREATE TRIGGER touched BEFORE UPDATE ON orders FOR EACH ROW EXECUTE FUNCTION touch()": [
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE STATISTICS pairs ON user_id, status FROM orders": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "COMMENT ON TABLE orders IS 'What people bought'": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "UPDATE orders SET status = 'x' WHERE id = 1": [
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   }
+  ],
+  "VACUUM orders": [
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ANALYZE orders": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "VACUUM FULL orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "CLUSTER orders USING orders_pkey": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "TRUNCATE notes": [
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "DROP TABLE items": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "REFRESH MATERIALIZED VIEW totals": [
+   {
+    "locks": {
+     "orders_status": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "ACCESS SHARE",
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "REFRESH MATERIALIZED VIEW CONCURRENTLY totals": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ]
+ },
+ "19.0": {
+  "ALTER TABLE orders ADD COLUMN note text": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders DROP COLUMN total": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders RENAME COLUMN total TO amount": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN total TYPE bigint": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN status SET DEFAULT 'new'": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE users ALTER COLUMN email DROP NOT NULL": [
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "users": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "users": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders ADD CHECK (user_id IS NOT NULL)": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER TABLE orders ADD CONSTRAINT buyer FOREIGN KEY (user_id) REFERENCES users": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE",
+     "users": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE",
+     "users": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE",
+     "users": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ],
+     "users": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders VALIDATE CONSTRAINT buyer": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "users_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "users": "ROW SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders ALTER COLUMN status SET STATISTICS 500": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE orders SET (fillfactor = 80)": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE notes DISABLE TRIGGER touched": [
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE events ATTACH PARTITION events_2027 FOR VALUES FROM ('2027-01-01') TO ('2028-01-01')": [
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2027": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2027": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "ALTER TABLE events DETACH PARTITION events_2025 CONCURRENTLY": [
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2025": "ACCESS EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2025": "ACCESS EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "events": "SHARE UPDATE EXCLUSIVE",
+     "events_2025": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events_2025": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE TABLE events_2028 PARTITION OF events FOR VALUES FROM ('2028-01-01') TO ('2029-01-01')": [
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "INSERT"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   }
+  ],
+  "DROP TABLE events_2025": [
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events": "ACCESS EXCLUSIVE",
+     "events_2025": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "events_2025": "ACCESS EXCLUSIVE",
+     "events": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "events": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2025": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "events_2026": [
+      "INSERT"
+     ]
+    },
+    "reasons": {
+     "events_2025": [
+      "events"
+     ],
+     "events_2026": [
+      "events"
+     ]
+    }
+   }
+  ],
+  "CREATE TABLE refunds (order_id bigint REFERENCES orders)": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE INDEX ON orders (user_id)": [
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE INDEX CONCURRENTLY ON orders (user_id)": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "DROP INDEX orders_status": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "ALTER INDEX orders_status RENAME TO orders_state": [
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "REINDEX TABLE orders": [
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders": "SHARE",
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders_pkey"
+     ],
+     "orders": [
+      "orders_pkey"
+     ]
+    }
+   }
+  ],
+  "REINDEX TABLE CONCURRENTLY orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE",
+     "orders_status": "ACCESS EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "CREATE TRIGGER touched BEFORE UPDATE ON orders FOR EACH ROW EXECUTE FUNCTION touch()": [
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "CREATE STATISTICS pairs ON user_id, status FROM orders": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "COMMENT ON TABLE orders IS 'What people bought'": [
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "UPDATE orders SET status = 'x' WHERE id = 1": [
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE"
+    },
+    "waits": {
+     "orders": [
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "orders": [
+      "the rows it changes"
+     ]
+    }
+   }
+  ],
+  "VACUUM orders": [
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ROW EXCLUSIVE",
+     "orders_status": "ROW EXCLUSIVE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "ANALYZE orders": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "SHARE UPDATE EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "VACUUM FULL orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "CLUSTER orders USING orders_pkey": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "TRUNCATE notes": [
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "notes_pkey": "ACCESS EXCLUSIVE",
+     "notes": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "notes": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "DROP TABLE items": [
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders": "ACCESS EXCLUSIVE",
+     "items_pkey": "ACCESS EXCLUSIVE",
+     "items_id_seq": "ACCESS EXCLUSIVE",
+     "items": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "REFRESH MATERIALIZED VIEW totals": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "totals_status": "ACCESS EXCLUSIVE",
+     "totals": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "totals": [
+      "SELECT"
+     ]
+    },
+    "reasons": {}
+   }
+  ],
+  "REFRESH MATERIALIZED VIEW CONCURRENTLY totals": [
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   },
+   {
+    "locks": {
+     "orders_pkey": "ACCESS SHARE",
+     "orders_status": "ACCESS SHARE",
+     "orders": "ACCESS SHARE",
+     "totals_status": "ROW EXCLUSIVE",
+     "totals": "EXCLUSIVE"
+    },
+    "waits": {},
+    "reasons": {}
+   }
+  ],
+  "REPACK orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "INSERT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ],
+  "REPACK (CONCURRENTLY) orders": [
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   },
+   {
+    "locks": {
+     "orders_status": "ACCESS EXCLUSIVE",
+     "orders_pkey": "ACCESS EXCLUSIVE",
+     "orders": "ACCESS EXCLUSIVE"
+    },
+    "waits": {
+     "items": [
+      "INSERT"
+     ],
+     "orders": [
+      "SELECT",
+      "UPDATE"
+     ]
+    },
+    "reasons": {
+     "items": [
+      "orders"
+     ]
+    }
+   }
+  ]
+ }
+}

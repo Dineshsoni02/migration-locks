@@ -81,7 +81,7 @@ _STORAGE = (
     "parameters"
 )
 
-_ADD_KEY = "ALTER TABLE orders ADD CONSTRAINT buyer FOREIGN KEY (user_id) REFERENCES users"
+ADD_KEY = "ALTER TABLE orders ADD CONSTRAINT buyer FOREIGN KEY (user_id) REFERENCES users"
 _VALIDATE = "ALTER TABLE orders VALIDATE CONSTRAINT buyer"
 _ATTACH_2027 = (
     "ALTER TABLE events ATTACH PARTITION events_2027 FOR VALUES FROM ('2027-01-01') TO "
@@ -115,15 +115,15 @@ CLAIMS = (
         _TABLE,
         _ADD_CONSTRAINT,
     ),
-    Claim(_ADD_KEY, "orders", SHARE_ROW, _TABLE, _ADD_CONSTRAINT),
-    Claim(_ADD_KEY, "users", SHARE_ROW, _TABLE, _ADD_CONSTRAINT),
+    Claim(ADD_KEY, "orders", SHARE_ROW, _TABLE, _ADD_CONSTRAINT),
+    Claim(ADD_KEY, "users", SHARE_ROW, _TABLE, _ADD_CONSTRAINT),
     Claim(
         _VALIDATE,
         "orders",
         SHARE_UPDATE,
         _TABLE,
         "This command acquires a SHARE UPDATE EXCLUSIVE lock.",
-        before=f"{_ADD_KEY} NOT VALID",
+        before=f"{ADD_KEY} NOT VALID",
     ),
     Claim(
         _VALIDATE,
@@ -132,7 +132,7 @@ CLAIMS = (
         _TABLE,
         "If the constraint is a foreign key then a ROW SHARE lock is also required on the table "
         "referenced by the constraint.",
-        before=f"{_ADD_KEY} NOT VALID",
+        before=f"{ADD_KEY} NOT VALID",
     ),
     Claim(
         "ALTER TABLE orders ALTER COLUMN status SET STATISTICS 500",
@@ -170,6 +170,7 @@ CLAIMS = (
         "dropping a partition with DROP TABLE requires taking an ACCESS EXCLUSIVE lock on the "
         "parent table.",
     ),
+    Claim("DROP TABLE events_2025", "events_2025", ACCESS, _LEVELS, _ACCESS_LEVEL),
     Claim(
         "CREATE TABLE refunds (order_id bigint REFERENCES orders)",
         "orders",
@@ -225,7 +226,7 @@ CLAIMS = (
         "Acquired by CREATE TRIGGER and some forms of ALTER TABLE.",
     ),
     Claim(
-        "CREATE STATISTICS ON user_id, status FROM orders",
+        "CREATE STATISTICS pairs ON user_id, status FROM orders",
         "orders",
         SHARE_UPDATE,
         _LEVELS,
@@ -292,4 +293,11 @@ CLAIMS = (
 )
 
 # Why the observation differs from the claim, by statement and relation.
-EXPLANATIONS: dict[tuple[str, str], str] = {}
+EXPLANATIONS = {
+    ("REINDEX TABLE orders", "orders"): (
+        "The overview of all lock levels lists REINDEX under ACCESS EXCLUSIVE, but that is the "
+        "lock on each index. The page on REINDEX says that the table is only locked against "
+        "writing, and that is what was observed. Reading had to wait all the same, because "
+        "planning a query needs a lock on every index of the table."
+    ),
+}
