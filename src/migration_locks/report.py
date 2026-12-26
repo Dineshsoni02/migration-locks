@@ -118,6 +118,17 @@ class StepReport:
 
 
 @dataclass(frozen=True)
+class SaferWay:
+    """Another way to do what a statement does, and how it went in the same test."""
+
+    number: int  # of the statement that it replaces
+    title: str
+    cost: str
+    steps: tuple[StepReport, ...] = ()  # empty if it is only advice
+    problem: str = ""  # why it didn't work here
+
+
+@dataclass(frozen=True)
 class TableSize:
     label: str
     small: int
@@ -131,6 +142,8 @@ class Report:
     in_one_transaction: bool
     sizes: tuple[TableSize, ...]
     steps: tuple[StepReport, ...]
+    safer: tuple[SaferWay, ...]
+    has_same_result: bool  # the safer statements end with the same schema
     notes: tuple[str, ...]
 
     @property

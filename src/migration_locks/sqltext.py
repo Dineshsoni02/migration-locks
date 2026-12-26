@@ -23,6 +23,7 @@ _TOKEN = re.compile(
     re.VERBOSE | re.DOTALL,
 )
 _COMMENT_EDGE = re.compile(r"/\*|\*/")
+_DEPTH = {"(": 1, "[": 1, ")": -1, "]": -1}
 _TRANSACTION_WORDS = {
     "BEGIN", "START", "COMMIT", "END", "ROLLBACK", "ABORT", "SAVEPOINT", "RELEASE",
 }  # fmt: skip
@@ -54,6 +55,10 @@ class Statement:
     @property
     def controls_transaction(self) -> bool:
         return self.tokens[0].keyword in _TRANSACTION_WORDS
+
+    def cut(self, tokens: Sequence[Token]) -> str:
+        """Return the text from the first of these tokens to the last."""
+        return self.text[tokens[0].start : tokens[-1].end] if tokens else ""
 
 
 def split(sql: str) -> list[Statement]:
@@ -90,7 +95,7 @@ def created_tables(sql: str) -> list[str]:
     return names
 
 
-def read_name(tokens: tuple[Token, ...], position: int) -> tuple[str, int]:
+def read_name(tokens: Sequence[Token], position: int) -> tuple[str, int]:
     """Read a possibly qualified name and return it with the position after it."""
     parts: list[str] = []
     while position < len(tokens) and tokens[position].kind in ("word", "name"):
@@ -126,21 +131,30 @@ def conjuncts(condition: str) -> list[Statement]:
         position = end + 1
     if len(parts) == 1:
         return [whole]
-    return [part for tokens in parts for part in conjuncts(_text(whole, tokens))]
+    return [part for tokens in parts for part in conjuncts(whole.cut(tokens))]
+
+
+def split_at_commas(tokens: Sequence[Token]) -> list[list[Token]]:
+    """Split a list such as the actions of ALTER TABLE, but not inside parentheses."""
+    parts: list[list[Token]] = [[]]
+    depth = 0
+    for token in tokens:
+        depth += _DEPTH.get(token.text, 0)
+        if token.text == "," and depth == 0:
+            parts.append([])
+        else:
+            parts[-1].append(token)
+    return parts
 
 
 def _closing(tokens: Sequence[Token], opening: int) -> int:
     """Find the parenthesis that closes the one at this position."""
     depth = 0
     for position in range(opening, len(tokens)):
-        depth += {"(": 1, ")": -1}.get(tokens[position].text, 0)
+        depth += _DEPTH.get(tokens[position].text, 0)
         if depth == 0:
             return position
     return len(tokens)
-
-
-def _text(statement: Statement, tokens: list[Token]) -> str:
-    return statement.text[tokens[0].start : tokens[-1].end]
 
 
 def _statement(sql: str, tokens: list[Token]) -> Statement:

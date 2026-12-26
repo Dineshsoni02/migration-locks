@@ -85,6 +85,29 @@ class Relation:
     valid: bool
 
 
+@dataclass(frozen=True)
+class Constraint:
+    oid: int
+    name: str  # quoted where necessary
+    kind: str  # the letter from pg_constraint: c, f, n, p, u or x
+    table: int
+    columns: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class Index:
+    oid: int
+    name: str  # quoted where necessary
+    label: str  # with the schema, if that isn't public
+    table: int
+    parent: int | None  # the index of the partitioned table that it is a part of
+
+
+def plain(name: str) -> str:
+    """Return a name without quotes and without the usual schema, to compare it."""
+    return name.replace('"', "").removeprefix("public.").lower()
+
+
 def read_relations(connection: Connection) -> dict[int, Relation]:
     rows = _query(
         connection,
@@ -212,6 +235,34 @@ def read_tables(connection: Connection) -> dict[int, Table]:
     }
 
 
+def read_constraints(connection: Connection) -> dict[int, Constraint]:
+    rows = _query(
+        connection,
+        """
+        SELECT oid, quote_ident(conname) AS name, contype AS kind, conrelid AS table_oid,
+               coalesce(conkey, '{}') AS columns
+        FROM pg_constraint WHERE conrelid >= 16384 ORDER BY oid
+        """,
+    )
+    return {r.oid: Constraint(r.oid, r.name, r.kind, r.table_oid, tuple(r.columns)) for r in rows}
+
+
+def read_indexes(connection: Connection) -> dict[int, Index]:
+    rows = _query(
+        connection,
+        f"""
+        SELECT i.indexrelid AS oid, quote_ident(c.relname) AS name, {_LABEL} AS label,
+               i.indrelid AS table_oid, h.inhparent AS parent
+        FROM pg_index i
+        JOIN pg_class c ON c.oid = i.indexrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        LEFT JOIN pg_inherits h ON h.inhrelid = i.indexrelid
+        WHERE i.indrelid >= 16384 ORDER BY i.indexrelid
+        """,
+    )
+    return {row.oid: Index(*row) for row in rows}
+
+
 def describe_schema(connection: Connection) -> frozenset[str]:
     """Describe a schema so that two databases can be compared for the same result."""
     rows = _query(
@@ -225,7 +276,7 @@ def describe_schema(connection: Connection) -> frozenset[str]:
                       format_type(a.atttypid, a.atttypmod),
                       CASE WHEN a.attnotnull THEN ' not null' END,
                       ' default ' || pg_get_expr(d.adbin, d.adrelid),
-                      a.attidentity || a.attgenerated)
+                      a.attidentity::text || a.attgenerated::text)
         FROM tables t
         JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
         LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum

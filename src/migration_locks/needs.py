@@ -153,6 +153,8 @@ class _Learner:
                 if narrower(old, column.type) != old:
                     name = f"{before.label}.{names[column.number]}"
                     assume(f"every {name} can be converted to {column.type.sql}")
+        if after.bounds and not before.bounds:  # it becomes a partition
+            self.checks[before.oid].append(Check(frozenset(), after.bounds))
         for check in after.checks:
             if check not in (*before.checks, *self.checks[before.oid]) and (
                 check.columns <= same_names

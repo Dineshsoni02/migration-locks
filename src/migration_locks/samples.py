@@ -3,7 +3,7 @@
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 
-from migration_locks.catalog import Table, read_tables
+from migration_locks.catalog import Table, plain, read_tables
 from migration_locks.rows import Demands, fill
 from migration_locks.sandbox import Sandbox
 
@@ -30,12 +30,12 @@ class Sample:
 
 def real_sizes(tables: Mapping[int, Table], given: Mapping[str, int]) -> dict[int, int]:
     """Return the size of every real table. A partition gets its share of the whole."""
-    by_name = {_plain(table.label): oid for oid, table in tables.items()}
-    unknown = [name for name in given if _plain(name) not in by_name]
+    by_name = {plain(table.label): oid for oid, table in tables.items()}
+    unknown = [name for name in given if plain(name) not in by_name]
     if unknown:
         known = ", ".join(table.label for table in tables.values() if table.root is None)
         raise UnknownTableError(f"There is no table {unknown[0]} in the schema. It has: {known}")
-    sizes = {by_name[_plain(name)]: rows for name, rows in given.items()}
+    sizes = {by_name[plain(name)]: rows for name, rows in given.items()}
     for oid, table in tables.items():
         parts = sum(other.root == table.root and other.kind == "table" for other in tables.values())
         whole = sizes.get(table.root or oid, USUAL_ROWS)
@@ -73,7 +73,3 @@ def _with_parents(tables: Mapping[int, Table], used: Iterable[int]) -> set[int]:
             targets = (key.target for key in tables[oid].foreign_keys)
             waiting += [tables[target].root or target for target in targets]
     return found
-
-
-def _plain(name: str) -> str:
-    return name.replace('"', "").removeprefix("public.").lower()
