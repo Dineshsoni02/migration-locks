@@ -77,6 +77,7 @@ class Sandbox:
         self._process: subprocess.Popen[bytes] | None = None
         self._tunnel: Tunnel | None = None
         self._closed = threading.Event()
+        self._closing = threading.Lock()
 
     def __enter__(self) -> Self:
         try:
@@ -125,18 +126,23 @@ class Sandbox:
                     admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
 
     def close(self) -> None:
-        """Remove the container. May be called from another thread to stop a running check."""
+        """Remove the container. May be called from another thread to stop a running check.
+
+        The running check then fails and calls this as well. It has to wait here until the
+        container is really gone.
+        """
         self._closed.set()
-        process, self._process = self._process, None
-        tunnel, self._tunnel = self._tunnel, None
-        if process is not None:
-            docker.run("rm", "--force", self.name)
-            if process.stdin is not None:
-                with contextlib.suppress(OSError):
-                    process.stdin.close()
-            process.wait()
-        if tunnel is not None:
-            tunnel.close()
+        with self._closing:
+            process, self._process = self._process, None
+            tunnel, self._tunnel = self._tunnel, None
+            if process is not None:
+                docker.run("rm", "--force", self.name)
+                if process.stdin is not None:
+                    with contextlib.suppress(OSError):
+                        process.stdin.close()
+                process.wait()
+            if tunnel is not None:
+                tunnel.close()
 
     def _start(self) -> None:
         if not docker.run("image", "inspect", self._image)[0]:

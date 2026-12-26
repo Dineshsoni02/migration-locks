@@ -1,11 +1,13 @@
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 import psycopg
 import pytest
 
+from migration_locks.docker import run
 from migration_locks.sandbox import Sandbox, SandboxError
 
 pytestmark = pytest.mark.docker
@@ -85,6 +87,24 @@ def test_stopping_from_another_thread_ends_the_connections() -> None:
             connection.execute("SELECT 1")
         with pytest.raises(SandboxError, match="not running"):
             box.connect()
+
+
+def test_the_container_is_gone_when_closing_returns_even_if_another_thread_closes_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    is_removing = threading.Event()
+
+    def remove_slowly(*arguments: str) -> tuple[bool, str]:
+        is_removing.set()
+        time.sleep(1)
+        return run(*arguments)
+
+    with Sandbox(15) as box:
+        monkeypatch.setattr("migration_locks.docker.run", remove_slowly)
+        threading.Thread(target=box.close).start()
+        is_removing.wait()
+        box.close()
+        assert not exists(box.name)
 
 
 @pytest.mark.parametrize("how", ["kill", "interrupt"])
