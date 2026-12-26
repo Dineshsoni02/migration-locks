@@ -127,7 +127,7 @@ def _observe_step(
     if not stage.session.is_open:
         start_counting(stage.migration)
     changed_before = changed_tables(stage.migration)
-    with stage.observer.watching_locks([stage.pid, *stage.traffic.pids]) as seen:
+    with stage.observer.watching_locks([stage.pid, *stage.traffic.pids]) as watch:
         patience = LITTLE_PATIENCE_MS if step.runs_alone else PATIENCE_MS
         stage.traffic.start(stage.probes, patience)
         stage.traffic.wait_for_round(after=0.1)
@@ -143,15 +143,17 @@ def _observe_step(
     after = read_relations(stage.migration)
     stage.session.settle()
 
-    own = [lock for lock in seen if lock.pid == stage.pid and lock.granted]
+    if not window.is_held and window.is_hidden_by(watch.gaps):
+        stage.observer.doubt()
+    own = [lock for lock in watch.seen if lock.pid == stage.pid and lock.granted]
     for lock in own:
         taken_by.setdefault((lock.relation, lock.mode), step.number)
-    waits = [lock for lock in seen if lock.pid != stage.pid and not lock.granted]
+    waits = [lock for lock in watch.seen if lock.pid != stage.pid and not lock.granted]
     rewritten, emptied = find_new_files(before, after)
     return Evidence(
         ms=window.seconds * 1000,
         locks=find_locks(own, before, taken_by, window),
-        effects=find_effects(stage.tables, before, attempts, waits, window),
+        effects=find_effects(stage.tables, before, attempts, [*own, *waits], window),
         rewritten=rewritten,
         emptied=emptied,
     )

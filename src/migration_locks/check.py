@@ -9,7 +9,14 @@ import psycopg
 from migration_locks.catalog import Table, describe_schema, read_tables
 from migration_locks.errors import NotPossibleError
 from migration_locks.evidence import Scene, observe, queue_up
-from migration_locks.migration import LIMITS, Failure, Migration, Step, rehearse
+from migration_locks.migration import (
+    LIMITS,
+    STATEMENT_SECONDS,
+    Failure,
+    Migration,
+    Step,
+    rehearse,
+)
 from migration_locks.needs import Needs, adapt, find_needs
 from migration_locks.observer import Observer
 from migration_locks.report import (
@@ -30,6 +37,7 @@ from migration_locks.sqltext import SqlTextError, Statement, split
 from migration_locks.timing import ROUNDS, Run, compare, run_once
 
 _MOST_ADAPTATIONS = 8
+_STOPPED = "57014"  # the SQLSTATE after a statement_timeout
 _CAUSED_BY_ROWS = ("22", "23")  # classes of SQLSTATE: unsuitable values, broken constraints
 _ALONE = "Give it a transaction of its own"
 _ALONE_COST = (
@@ -57,10 +65,14 @@ def run_check(request: Request, sandbox: Sandbox, progress: Progress) -> Report:
     schema, statements = split(request.schema), split(request.migration)
     if not statements:
         raise SqlTextError("There is no statement in the migration.")
-    with Observer(sandbox) as observer:
-        check = _Check(sandbox, observer, progress)
-        check.load(schema, request.sizes)
-        return check.run(statements, request.in_one_transaction)
+    try:
+        with Observer(sandbox) as observer:
+            check = _Check(sandbox, observer, progress)
+            check.load(schema, request.sizes)
+            return check.run(statements, request.in_one_transaction)
+    except psycopg.Error as error:
+        message = error.diag.message_primary or str(error).strip()
+        raise CheckError(f"The check could not be finished: {message}") from error
 
 
 @dataclass(frozen=True)
@@ -170,31 +182,27 @@ class _Check:
         tables = frozenset(self._tables)
         small_runs: list[list[Run]] = []
         large_runs: list[list[Run]] = []
-        try:
-            seen = observer.repeat_if_clock_was_set(
-                lambda: observe(
-                    observer,
-                    Scene(large.database, tables, large.spares),
-                    works,
-                    announce("reading and writing while it runs"),
-                )
+        seen = observer.repeat_if_doubtful(
+            lambda: observe(
+                observer,
+                Scene(large.database, tables, large.spares),
+                works,
+                announce("reading and writing while it runs"),
             )
-            queued: list[Queue | None] = [None] * len(steps)
-            if with_queue:
-                queued = queue_up(
-                    observer,
-                    Scene(small.database, tables, small.spares),
-                    works,
-                    announce("starting it behind an open transaction"),
-                )
-            for number in range(1, ROUNDS + 1):
-                self._progress(f"Measuring the time, round {number} of {ROUNDS}")
-                for sample, runs in ((small, small_runs), (large, large_runs)):
-                    run = partial(run_once, observer, sample.database, works)
-                    runs.append(observer.repeat_if_clock_was_set(run))
-        except psycopg.Error as error:
-            message = error.diag.message_primary or str(error).strip()
-            raise CheckError(f"The check could not be finished: {message}") from error
+        )
+        queued: list[Queue | None] = [None] * len(steps)
+        if with_queue:
+            queued = queue_up(
+                observer,
+                Scene(small.database, tables, small.spares),
+                works,
+                announce("starting it behind an open transaction"),
+            )
+        for number in range(1, ROUNDS + 1):
+            self._progress(f"Measuring the time, round {number} of {ROUNDS}")
+            for sample, runs in ((small, small_runs), (large, large_runs)):
+                run = partial(run_once, observer, sample.database, works)
+                runs.append(observer.repeat_if_doubtful(run))
         reports = []
         for n, step in enumerate(steps):
             timing = compare(
@@ -299,6 +307,11 @@ def _notes(needs: Needs, sample: Sample, failure: Failure | None) -> list[str]:
         "The generated rows were made to fit. Yours are not checked."
         for assumption in needs.assumptions
     ]
+    if failure and failure.sqlstate == _STOPPED:
+        notes.append(
+            f"Statement {failure.number} was stopped, because no statement may take longer than "
+            f"{STATEMENT_SECONDS} seconds here."
+        )
     if failure and failure.sqlstate[:2] in _CAUSED_BY_ROWS:
         notes.append(
             f"Statement {failure.number} failed because of what is in the tables, "

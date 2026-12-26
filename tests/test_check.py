@@ -4,8 +4,9 @@ from collections.abc import Mapping
 
 import pytest
 
+from migration_locks import docker
 from migration_locks.check import Request, run_check
-from migration_locks.errors import InputError
+from migration_locks.errors import InputError, NotPossibleError
 from migration_locks.report import Growth, Report, Verdict
 from migration_locks.sandbox import Sandbox
 
@@ -141,6 +142,18 @@ def test_wrong_input_is_explained(
 ) -> None:
     with pytest.raises(InputError, match=message):
         check(sandbox, migration, sizes, schema)
+
+
+def test_a_server_that_dies_is_explained(sandbox: Sandbox) -> None:
+    with Sandbox(sandbox.version) as box:
+
+        def kill_it(message: str) -> None:
+            if message.startswith("Statement 1 of 1"):
+                docker.run("kill", box.name)
+
+        request = Request(SCHEMA, "DROP TABLE logs", sandbox.version)
+        with pytest.raises(NotPossibleError, match="The check could not be finished: "):
+            run_check(request, box, kill_it)
 
 
 def test_loads_a_dump_with_roles_that_do_not_exist_here(sandbox: Sandbox) -> None:

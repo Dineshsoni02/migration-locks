@@ -23,6 +23,7 @@ MODES = (
 CHANGED_ROWS = "the rows it changes"
 
 _MOST_OF_THE_TIME = 0.5
+_GOOD_PART = 0.3
 _WITH_DATA = ("table", "materialized view", "index")
 
 
@@ -41,6 +42,10 @@ class Window:
     def overlap(self, first: float, last: float) -> float:
         return max(min(last, self.ended) - max(first, self.began), 0)
 
+    def is_hidden_by(self, gaps: Iterable[tuple[float, float]]) -> bool:
+        """Tell whether nobody looked for a good part of the time without a break."""
+        return max((self.overlap(*gap) for gap in gaps), default=0) > self.seconds * _GOOD_PART
+
 
 @dataclass(frozen=True)
 class _Try:
@@ -52,31 +57,39 @@ def find_effects(
     tables: Mapping[int, Table],
     relations: Mapping[int, Relation],
     attempts: Iterable[Attempt],
-    waits: Sequence[Seen],
+    seen: Sequence[Seen],
     window: Window,
 ) -> tuple[Effect, ...]:
-    """Say for every table what happened to each kind of query."""
+    """Say for every table what happened to each kind of query.
+
+    What was seen are the waits of the queries and the locks that the migration held.
+    """
     tries: defaultdict[tuple[int, str], list[_Try]] = defaultdict(list)
     waited: defaultdict[str, float] = defaultdict(float)
     for attempt in sorted(attempts, key=lambda attempt: attempt.began):
         if attempt.ended <= window.began:
             continue
         probe = attempt.probe
-        waited_for = _waited_for(attempt, waits, relations)
+        waited_for = _waited_for(attempt, seen, relations)
         tries[probe.table, probe.action].append(_Try(attempt, waited_for))
         if waited_for is not None:
             waited[probe.action] += window.overlap(attempt.began, attempt.ended)
-    return tuple(
-        _effect(table.label, action, tries[oid, action], waited[action], window)
-        for oid, table in tables.items()
-        for action in (ACTIONS if table.kind != "materialized view" else ("SELECT",))
-    )
+    effects: list[Effect] = []
+    for oid, table in tables.items():
+        for action in ACTIONS if table.kind != "materialized view" else ("SELECT",):
+            own = tries[oid, action]
+            effects.append(
+                _real_wait(table, action, own, waited[action], window)
+                or _possible_wait(table, action, seen, window)
+                or Effect(table.label, action, Outcome.PASSES if own else Outcome.UNKNOWN, 0, "")
+            )
+    return tuple(effects)
 
 
 def _waited_for(
-    attempt: Attempt, waits: Sequence[Seen], relations: Mapping[int, Relation]
+    attempt: Attempt, seen: Sequence[Seen], relations: Mapping[int, Relation]
 ) -> str | None:
-    for wait in waits:
+    for wait in seen:
         if wait.pid == attempt.pid and attempt.began <= wait.first <= attempt.ended:
             if wait.relation is None:
                 return CHANGED_ROWS
@@ -86,23 +99,45 @@ def _waited_for(
     return None
 
 
-def _effect(
-    table: str, action: str, tries: Sequence[_Try], waited: float, window: Window
-) -> Effect:
-    """Judge one kind of query on one table. All tables together, that kind waited so long."""
+def _real_wait(
+    table: Table, action: str, tries: Sequence[_Try], waited: float, window: Window
+) -> Effect | None:
+    """Judge how long one kind of query on one table had to wait, if it had to.
+
+    On all tables together, queries of that kind waited for the given time.
+    """
     reasons = [some.waited_for for some in tries if some.waited_for is not None]
     if window.is_held:
         # Whatever still waits when the statement is done waits until the transaction ends.
         reasons = reasons if any(some.attempt.gave_up for some in tries[-1:]) else []
     if not reasons:
-        return Effect(table, action, Outcome.PASSES if tries else Outcome.UNKNOWN, 0, "")
+        return None
     if window.is_held:
-        return Effect(table, action, Outcome.WAITS, window.seconds * 1000, reasons[-1])
+        return Effect(table.label, action, Outcome.WAITS, window.seconds * 1000, reasons[-1])
     lengths = [window.overlap(*span) for span in _spans(tries)]
     # While a query of this kind waited for another table, this one couldn't be tried.
     seconds = window.seconds - (waited - sum(lengths))
     outcome = Outcome.WAITS if sum(lengths) >= seconds * _MOST_OF_THE_TIME else Outcome.BRIEFLY
-    return Effect(table, action, outcome, max(lengths) * 1000, reasons[-1])
+    return Effect(table.label, action, outcome, max(lengths) * 1000, reasons[-1])
+
+
+def _possible_wait(
+    table: Table, action: str, seen: Sequence[Seen], window: Window
+) -> Effect | None:
+    """Report a conflicting lock that was too short for a query to come along.
+
+    That can only happen while a statement runs alone. The locks of all others are held
+    until every query was tried.
+    """
+    weakest = MODES.index("ACCESS EXCLUSIVE" if action == "SELECT" else "SHARE")
+    held = [
+        window.overlap(lock.first, lock.last)
+        for lock in seen
+        if lock.granted and lock.relation == table.oid and MODES.index(lock.mode) >= weakest
+    ]
+    if not held:
+        return None
+    return Effect(table.label, action, Outcome.WOULD_WAIT, max(held) * 1000, "")
 
 
 def _spans(tries: Sequence[_Try]) -> list[tuple[float, float]]:

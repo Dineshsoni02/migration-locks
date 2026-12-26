@@ -48,6 +48,7 @@ def test_the_verdict_depends_on_waiting_and_growing() -> None:
     assert step(1, SLOW).verdict == Verdict.LONG
     assert step(1, QUICK).verdict == Verdict.BRIEF
     assert step(1, SLOW, Outcome.BRIEFLY).verdict == Verdict.BRIEF
+    assert step(1, SLOW, Outcome.WOULD_WAIT).verdict == Verdict.BRIEF
     assert step(1, SLOW, Outcome.PASSES).verdict == Verdict.CLEAR
     constant_but_long = replace(QUICK, large_ms=(1500.0,) * 5)
     assert step(1, constant_but_long).verdict == Verdict.LONG

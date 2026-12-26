@@ -1,14 +1,16 @@
 """What is observed when real statements run on Postgres 15 and 19."""
 
-from collections.abc import Iterator
+import contextlib
+import time
+from collections.abc import Iterator, Sequence
 
 import pytest
 
 from migration_locks.catalog import read_tables
 from migration_locks.evidence import Scene, observe, queue_up
 from migration_locks.migration import Migration, rehearse
-from migration_locks.observer import Observer
-from migration_locks.report import Evidence, Outcome, Queue
+from migration_locks.observer import Observer, Watch
+from migration_locks.report import BLOCKED, Evidence, Outcome, Queue
 from migration_locks.rows import Demands
 from migration_locks.samples import prepare
 from migration_locks.sandbox import Sandbox
@@ -65,7 +67,7 @@ def plan(observer: Observer, scene: Scene, sql: str, together: bool = False) -> 
 
 def watch(observer: Observer, scene: Scene, sql: str, together: bool = False) -> list[Evidence]:
     migration = plan(observer, scene, sql, together)
-    found = observer.repeat_if_clock_was_set(
+    found = observer.repeat_if_doubtful(
         lambda: observe(observer, scene, migration, lambda step: None)
     )
     return [evidence for evidence in found if evidence]
@@ -136,6 +138,19 @@ def test_a_lock_on_one_partition_leaves_the_others_alone(observer: Observer, sce
     assert ("SELECT", "events") not in blocked(evidence)
 
 
+def test_a_very_short_lock_is_reported_whether_or_not_a_query_hits_it(
+    observer: Observer, scene: Scene
+) -> None:
+    for _ in range(5):
+        [evidence] = watch(
+            observer, scene, "ALTER TABLE events DETACH PARTITION events_2024 CONCURRENTLY"
+        )
+        assert locks(evidence)["events_2024"] == "ACCESS EXCLUSIVE"
+        outcomes = {e.action: e.outcome for e in evidence.effects if e.table == "events_2024"}
+        assert set(outcomes) == set(ALL)
+        assert set(outcomes.values()) <= set(BLOCKED)
+
+
 def test_an_update_blocks_updates_of_the_rows_it_changes(observer: Observer, scene: Scene) -> None:
     [evidence] = watch(observer, scene, "UPDATE notes SET body = 'x' WHERE id BETWEEN 90 AND 95")
     assert blocked(evidence) == {("UPDATE", "notes")}
@@ -174,6 +189,59 @@ def test_a_lock_stays_until_the_end_of_the_transaction(observer: Observer, scene
     assert blocked(together) == on("notes", ALL)
     assert [lock.taken_by for lock in together.locks if lock.relation == "notes"] == [1]
     assert blocked(apart) == {("UPDATE", "notes")}
+
+
+def test_sees_locks_that_are_held_for_less_than_a_millisecond(
+    observer: Observer, scene: Scene
+) -> None:
+    sandbox = observer.sandbox
+    with sandbox.copy(scene.database) as copy, sandbox.connect(copy) as connection:
+        connection.execute(
+            "DO $$ BEGIN FOR n IN 1 .. 20 LOOP EXECUTE 'CREATE TABLE t' || n || '()'; "
+            "END LOOP; END $$"
+        )
+        with observer.watching_locks([connection.info.backend_pid]) as watch:
+            connection.execute(
+                """
+                DO $$ DECLARE began timestamptz; BEGIN
+                    FOR n IN 1 .. 20 LOOP
+                        EXECUTE 'LOCK TABLE t' || n;
+                        began := clock_timestamp();
+                        WHILE clock_timestamp() < began + interval '0.7 ms' LOOP END LOOP;
+                        COMMIT;
+                    END LOOP;
+                END $$
+                """
+            )
+    # A busy computer may hold up the observer once or twice.
+    assert len({s.relation for s in watch.seen if s.mode == "ACCESS EXCLUSIVE"}) >= 17
+
+
+def test_a_run_is_repeated_if_the_observer_was_held_up(
+    observer: Observer, scene: Scene, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On a busy computer it sometimes gets no processor time while a statement runs."""
+    watching, disturbed = observer.watching_locks, iter([True])
+
+    @contextlib.contextmanager
+    def watching_locks(pids: Sequence[int]) -> Iterator[Watch]:
+        with watching(pids) as watch:
+            yield watch
+        if next(disturbed, False):
+            watch.seen.clear()
+            watch.gaps.append((0, float("inf")))
+
+    monkeypatch.setattr(observer, "watching_locks", watching_locks)
+    [evidence] = watch(observer, scene, "VACUUM notes")
+    assert locks(evidence)["notes"] == "SHARE UPDATE EXCLUSIVE"
+
+
+def test_the_observer_reports_when_it_did_not_look(observer: Observer) -> None:
+    with observer.watching_locks([]) as watch:
+        time.sleep(1.2)  # after the first second there is a pause between two looks
+    pauses = [last - first for first, last in watch.gaps]
+    assert len(pauses) > 20
+    assert all(0.001 < pause < 0.1 for pause in pauses)
 
 
 def test_traffic_can_always_be_stopped(observer: Observer, scene: Scene) -> None:

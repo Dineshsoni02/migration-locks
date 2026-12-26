@@ -14,9 +14,13 @@ class Outcome(StrEnum):
     """What happened to a query that was sent while the statement ran."""
 
     PASSES = "passes"
+    WOULD_WAIT = "would wait"  # a lock stood in the way, but no query came along in that moment
     BRIEFLY = "waits briefly"
     WAITS = "waits"
     UNKNOWN = "not tried"
+
+
+BLOCKED = (Outcome.WOULD_WAIT, Outcome.BRIEFLY, Outcome.WAITS)
 
 
 class Growth(StrEnum):
@@ -106,13 +110,13 @@ class StepReport:
             takes_long = median(self.timing.large_ms) >= LONG_MS
             grows = self.timing.growth == Growth.GROWS
             return Verdict.LONG if grows or takes_long else Verdict.BRIEF
-        return Verdict.BRIEF if Outcome.BRIEFLY in outcomes else Verdict.CLEAR
+        return Verdict.BRIEF if outcomes.intersection(BLOCKED) else Verdict.CLEAR
 
     def blocked(self) -> dict[str, list[str]]:
         """Return the kinds of queries that have to wait, by table."""
         found: dict[str, list[str]] = {}
         for effect in self.evidence.effects if self.evidence else ():
-            if effect.outcome in (Outcome.WAITS, Outcome.BRIEFLY):
+            if effect.outcome in BLOCKED:
                 found.setdefault(effect.table, []).append(effect.action)
         return found
 

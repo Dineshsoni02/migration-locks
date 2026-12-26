@@ -49,7 +49,7 @@ def test_repeats_a_run_in_which_the_clock_was_set(
             runs.append("once more")
         return len(runs)
 
-    assert observer.repeat_if_clock_was_set(run) == 2
+    assert observer.repeat_if_doubtful(run) == 2
 
 
 @pytest.fixture(scope="module")

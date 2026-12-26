@@ -106,6 +106,8 @@ def _cell(step: StepReport, effect: Effect) -> Cell:
         return Cell(effect.action, "unknown", "not tried")
     if effect.outcome == Outcome.PASSES:
         return Cell(effect.action, "clear", "passed")
+    if effect.outcome == Outcome.WOULD_WAIT:
+        return Cell(effect.action, "brief", f"would wait {duration(waited_ms(step, effect))}")
     kind = "long" if step.verdict == Verdict.LONG and effect.outcome == Outcome.WAITS else "brief"
     return Cell(effect.action, kind, f"waited {duration(waited_ms(step, effect))}")
 

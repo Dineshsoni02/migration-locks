@@ -131,6 +131,26 @@ def held(relation: int, mode: str, first: float, last: float) -> Seen:
     return Seen(MIGRATION, relation, mode, True, first, last)
 
 
+def test_a_conflicting_lock_counts_even_if_no_query_came_along() -> None:
+    """Otherwise the result for a very short lock would depend on luck."""
+    effects = find_effects(
+        TABLES,
+        RELATIONS,
+        [attempt("SELECT", oid, 1.0, 1.001) for oid in TABLES],
+        [held(ORDERS, "ACCESS EXCLUSIVE", 1.002, 1.003), held(USERS, "SHARE", 1.002, 1.003)],
+        Window(1.0, 1.005, is_held=False),
+    )
+    found = {(e.table, e.action): (e.outcome, round(e.longest_ms)) for e in effects}
+    assert found == {
+        ("orders", "SELECT"): (Outcome.WOULD_WAIT, 1),
+        ("orders", "INSERT"): (Outcome.WOULD_WAIT, 1),
+        ("orders", "UPDATE"): (Outcome.WOULD_WAIT, 1),
+        ("users", "SELECT"): (Outcome.PASSES, 0),  # reading goes on under a SHARE lock
+        ("users", "INSERT"): (Outcome.WOULD_WAIT, 1),
+        ("users", "UPDATE"): (Outcome.WOULD_WAIT, 1),
+    }
+
+
 def test_keeps_the_strongest_lock_and_a_weaker_one_that_was_held_longer() -> None:
     seen = [
         held(ORDERS, "SHARE UPDATE EXCLUSIVE", 1.0, 2.0),

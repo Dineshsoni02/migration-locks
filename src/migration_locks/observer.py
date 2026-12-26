@@ -6,11 +6,12 @@ migration would hold up CREATE INDEX CONCURRENTLY, which waits for older snapsho
 
 import contextlib
 import re
+import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
-from typing import Self
+from dataclasses import dataclass, field
+from typing import Any, Self
 
 from migration_locks.sandbox import Connection, Sandbox
 
@@ -18,8 +19,9 @@ _CLOCK_TOLERANCE_SECONDS = 0.1
 _CLOCK_TOLERANCE_SHARE = 0.05
 _TRIES = 4
 
-# Looking at first takes 0.1 ms and later once in a millisecond, because a long statement
-# needs less precision and the looking itself costs processor time.
+# At first there is no pause between two looks, so they are 0.1 to 0.3 ms apart. The shortest
+# pause of pg_sleep takes about 2 ms, and some statements hold their locks for less than that.
+# A longer time between two looks is reported in a row without a session.
 _SETUP = """
 CREATE TABLE IF NOT EXISTS watching (active boolean NOT NULL);
 TRUNCATE watching;
@@ -28,17 +30,31 @@ CREATE OR REPLACE FUNCTION watch(pids int[])
 RETURNS TABLE (pid int, relation oid, mode text, granted boolean, waitstart timestamptz, at float8)
 LANGUAGE plpgsql AS $$
 DECLARE
-    began timestamptz := clock_timestamp();
+    began timestamptz;
+    look float8;
+    look_before float8;
 BEGIN
     LOOP
+        look := extract(epoch FROM clock_timestamp());
+        IF look - look_before > 0.001 THEN
+            RETURN QUERY SELECT NULL::int, NULL::oid, '', false, to_timestamp(look), unnest
+            FROM unnest(ARRAY[look_before, look]);
+        END IF;
+        look_before := look;
         RETURN QUERY
             SELECT l.pid, CASE WHEN l.locktype = 'relation' THEN l.relation END, l.mode,
                    l.granted, l.waitstart, extract(epoch FROM clock_timestamp())::float8
             FROM pg_locks l
             WHERE l.pid = ANY (pids)
               AND (l.locktype = 'relation' AND l.relation >= 16384 OR NOT l.granted);
+        IF began IS NULL THEN
+            began := clock_timestamp();
+            RAISE NOTICE 'looking';
+        END IF;
         EXIT WHEN NOT (SELECT active FROM watching);
-        PERFORM pg_sleep(least(extract(epoch FROM clock_timestamp() - began) / 200, 0.001));
+        IF clock_timestamp() > began + interval '1 second' THEN
+            PERFORM pg_sleep(0.001);
+        END IF;
     END LOOP;
 END $$;
 """
@@ -56,15 +72,25 @@ class Seen:
     last: float
 
 
+@dataclass
+class Watch:
+    """What the observer saw, and the times in which it didn't look."""
+
+    seen: list[Seen] = field(default_factory=list)
+    gaps: list[tuple[float, float]] = field(default_factory=list)
+
+
 class Observer:
     """One session that looks at the locks all the time and one to ask and to control."""
 
     def __init__(self, sandbox: Sandbox) -> None:
         self.sandbox = sandbox
-        self._clock_was_set = False
+        self._is_doubtful = False
         self._control = sandbox.connect()
         self._control.execute(_SETUP)
         self._sampler = sandbox.connect()
+        self._is_looking = threading.Event()
+        self._sampler.add_notice_handler(lambda notice: self._is_looking.set())
         self._thread = ThreadPoolExecutor(max_workers=1)
 
     def __enter__(self) -> Self:
@@ -76,39 +102,52 @@ class Observer:
         self._thread.shutdown()
 
     @contextlib.contextmanager
-    def watching_locks(self, pids: Sequence[int]) -> Iterator[list[Seen]]:
-        """Watch what these sessions hold and wait for. The list is filled at the end."""
-        seen: list[Seen] = []
+    def watching_locks(self, pids: Sequence[int]) -> Iterator[Watch]:
+        """Watch what these sessions hold and wait for. The result is filled in at the end."""
+        watch = Watch()
         self._control.execute("UPDATE watching SET active = true")
+        self._is_looking.clear()
         result = self._thread.submit(_watch, self._sampler, list(pids))
         try:
-            yield seen
+            # The first look can take 10 ms, and by then a short statement would be over.
+            while not self._is_looking.wait(0.1) and not result.done():
+                pass
+            yield watch
         finally:
             self._control.execute("UPDATE watching SET active = false")
-            seen += result.result()
+            for pid, relation, mode, granted, first, last in result.result():
+                if pid is None:
+                    watch.gaps.append((first, last))
+                else:
+                    seen = Seen(pid, relation, _readable(mode), granted, first, last)
+                    watch.seen.append(seen)
 
-    def repeat_if_clock_was_set[T](self, run: Callable[[], T]) -> T:
-        """Repeat a run in which the clock of the server was set, but not for ever.
+    def doubt(self) -> None:
+        """Mark the current run as one that shouldn't be used."""
+        self._is_doubtful = True
 
-        Docker Desktop on Windows sets the clock of its virtual machine back by almost a
-        second about twice a minute. Every time that was measured across it is wrong.
-        """
+    def repeat_if_doubtful[T](self, run: Callable[[], T]) -> T:
+        """Repeat a run that something from outside has disturbed, but not for ever."""
         for _ in range(_TRIES):
-            self._clock_was_set = False
+            self._is_doubtful = False
             result = run()
-            if not self._clock_was_set:
+            if not self._is_doubtful:
                 break
         return result
 
     @contextlib.contextmanager
     def watching_clock(self) -> Iterator[None]:
-        """Compare the clock of the server with one of this computer that nobody can set."""
+        """Compare the clock of the server with one of this computer that nobody can set.
+
+        Docker Desktop on Windows sets the clock of its virtual machine back by almost a
+        second about twice a minute. Every time that was measured across it is wrong.
+        """
         before, started = self._now(), time.perf_counter()
         yield
         passed, elapsed = self._now() - before, time.perf_counter() - started
         tolerance = _CLOCK_TOLERANCE_SECONDS + elapsed * _CLOCK_TOLERANCE_SHARE
         if abs(passed - elapsed) > tolerance:
-            self._clock_was_set = True
+            self.doubt()
 
     def _now(self) -> float:
         row = self._control.execute(
@@ -142,18 +181,14 @@ class Observer:
         self._control.execute(cancel, [list(pids)])
 
 
-def _watch(connection: Connection, pids: list[int]) -> list[Seen]:
-    rows = connection.execute(
+def _watch(connection: Connection, pids: list[int]) -> list[tuple[Any, ...]]:
+    return connection.execute(
         """
         SELECT pid, relation, mode, granted, min(at), max(at) FROM watch(%s)
         GROUP BY pid, relation, mode, granted, waitstart ORDER BY min(at)
         """,
         [pids],
     ).fetchall()
-    return [
-        Seen(pid, relation, _readable(mode), granted, first, last)
-        for pid, relation, mode, granted, first, last in rows
-    ]
 
 
 def _readable(mode: str) -> str:

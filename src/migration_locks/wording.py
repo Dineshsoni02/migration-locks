@@ -4,10 +4,10 @@ from collections.abc import Iterable, Sequence
 from statistics import median
 
 from migration_locks.report import (
+    BLOCKED,
     LONG_MS,
     Effect,
     Growth,
-    Outcome,
     Queue,
     Report,
     StepReport,
@@ -46,7 +46,7 @@ def waited_ms(step: StepReport, effect: Effect) -> float:
     A lock that is held to the end of a transaction lasts as long as the statement itself.
     That time was measured without the sessions that watch and disturb it.
     """
-    if effect.outcome not in (Outcome.WAITS, Outcome.BRIEFLY):
+    if effect.outcome not in BLOCKED:
         return 0
     if step.timing and not step.runs_alone:
         return median(step.timing.large_ms)
