@@ -8,7 +8,7 @@ import contextlib
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Self
 
@@ -68,7 +68,6 @@ class Observer:
         self._control.execute(_SETUP)
         self._sampler = sandbox.connect()
         self._thread = ThreadPoolExecutor(max_workers=1)
-        self._result: Future[list[Seen]] | None = None
 
     def __enter__(self) -> Self:
         return self
@@ -78,13 +77,17 @@ class Observer:
         self._sampler.close()
         self._thread.shutdown()
 
-    def start(self, pids: Sequence[int]) -> None:
+    @contextlib.contextmanager
+    def watching_locks(self, pids: Sequence[int]) -> Iterator[list[Seen]]:
+        """Watch what these sessions hold and wait for. The list is filled at the end."""
+        seen: list[Seen] = []
         self._control.execute("UPDATE watching SET active = true")
-        self._result = self._thread.submit(_watch, self._sampler, list(pids))
-
-    def stop(self) -> list[Seen]:
-        self._control.execute("UPDATE watching SET active = false")
-        return self._result.result() if self._result else []
+        result = self._thread.submit(_watch, self._sampler, list(pids))
+        try:
+            yield seen
+        finally:
+            self._control.execute("UPDATE watching SET active = false")
+            seen += result.result()
 
     def repeat_if_clock_was_set[T](self, run: Callable[[], T]) -> T:
         """Repeat a run in which the clock of the server was set, but not for ever.

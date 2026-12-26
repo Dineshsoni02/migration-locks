@@ -19,6 +19,7 @@ from migration_locks.observer import Observer
 from migration_locks.report import Evidence, Queue
 from migration_locks.traffic import (
     ACTIONS,
+    LITTLE_PATIENCE_MS,
     PATIENCE_MS,
     Attempt,
     Probe,
@@ -126,17 +127,18 @@ def _observe_step(
     if not stage.session.is_open:
         start_counting(stage.migration)
     changed_before = changed_tables(stage.migration)
-    stage.observer.start([stage.pid, *stage.traffic.pids])
-    stage.traffic.start(stage.probes)
-    stage.traffic.wait_for_round(after=0.1)
-    began, ended = stage.session.run(step)
-    window = Window(began, ended, is_held=stage.session.is_open)
-    if window.is_held:
-        stage.traffic.wait_for_round(after=ended)
-    attempts = stage.traffic.stop(stage.observer)
-    if window.is_held:
-        attempts += _try_changed_rows(stage, changed_tables(stage.migration) - changed_before)
-    seen = stage.observer.stop()
+    with stage.observer.watching_locks([stage.pid, *stage.traffic.pids]) as seen:
+        patience = LITTLE_PATIENCE_MS if step.runs_alone else PATIENCE_MS
+        stage.traffic.start(stage.probes, patience)
+        stage.traffic.wait_for_round(after=0.1)
+        began, ended = stage.session.run(step)
+        window = Window(began, ended, is_held=stage.session.is_open)
+        if window.is_held:
+            stage.traffic.wait_for_round(after=ended)
+        attempts = stage.traffic.stop(stage.observer)
+        if window.is_held:
+            changed = changed_tables(stage.migration) - changed_before
+            attempts += _try_changed_rows(stage, changed)
     after = read_relations(stage.migration)
     stage.session.settle()
 

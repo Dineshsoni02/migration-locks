@@ -8,7 +8,7 @@ import json
 import threading
 import time
 from collections.abc import Mapping, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from functools import partial
 
@@ -20,7 +20,10 @@ from migration_locks.sandbox import Connection, Sandbox
 from migration_locks.values import quote
 
 ACTIONS = ("SELECT", "INSERT", "UPDATE")
-PATIENCE_MS = 100  # how long an attempt waits for a lock before it gives up
+# How long an attempt waits for a lock before it gives up. A statement that runs alone can be
+# over soon, and until then every table needs its turn.
+PATIENCE_MS = 100
+LITTLE_PATIENCE_MS = 10
 
 _PASSED = "ML000"
 _REPORT = "ML001"
@@ -130,11 +133,7 @@ class Traffic:
 
     def __init__(self, sandbox: Sandbox, database: str) -> None:
         self._threads = ThreadPoolExecutor(max_workers=len(ACTIONS))
-        self._sessions = list(
-            self._threads.map(
-                lambda _: sandbox.connect(database, lock_timeout=str(PATIENCE_MS)), ACTIONS
-            )
-        )
+        self._sessions = list(self._threads.map(lambda _: sandbox.connect(database), ACTIONS))
         self._loops: list[Future[None]] = []
         self._probes: list[list[Probe]] = []
         self._attempts: list[Attempt] = []
@@ -152,12 +151,12 @@ class Traffic:
             session.close()
         self._threads.shutdown()
 
-    def start(self, wanted: Sequence[Probe]) -> None:
+    def start(self, wanted: Sequence[Probe], patience_ms: int = PATIENCE_MS) -> None:
         self._probes = [[probe for probe in wanted if probe.action == kind] for kind in ACTIONS]
         self._attempts = []
         self._latest = dict.fromkeys(wanted, 0.0)
         self._loops = [
-            self._threads.submit(_try_all, session, probes)
+            self._threads.submit(_try_all, session, probes, patience_ms)
             for session, probes in zip(self._sessions, self._probes, strict=True)
             if probes
         ]
@@ -176,7 +175,10 @@ class Traffic:
                 loop.result()  # raises what ended it
 
     def stop(self, observer: Observer) -> list[Attempt]:
-        observer.cancel(self.pids)
+        # Postgres forgets a cancel that arrives together with a lock timeout.
+        while not all(loop.done() for loop in self._loops):
+            observer.cancel(self.pids)
+            wait(self._loops, timeout=0.1)
         for loop in self._loops:
             loop.result()
         return self._attempts
@@ -199,7 +201,8 @@ class Traffic:
             self._news.notify_all()
 
 
-def _try_all(session: Connection, probes: list[Probe]) -> None:
+def _try_all(session: Connection, probes: list[Probe], patience_ms: int) -> None:
+    session.execute(f"SET lock_timeout = {patience_ms}")
     statements = ", ".join(quote(probe.sql) for probe in probes)
     try:
         session.execute(_LOOP.format(statements=statements, passed=_PASSED, report=_REPORT))

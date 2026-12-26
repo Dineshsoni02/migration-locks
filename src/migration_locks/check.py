@@ -150,7 +150,12 @@ class _Check:
         return prepare(self._sandbox, "empty", name, rows, needs.demands)
 
     def _examine(
-        self, migration: Migration, failure: Failure | None, small: Sample, large: Sample
+        self,
+        migration: Migration,
+        failure: Failure | None,
+        small: Sample,
+        large: Sample,
+        with_queue: bool = True,
     ) -> list[StepReport]:
         """Run all statements before the one that fails several times, in different ways."""
         steps = migration.steps if failure is None else migration.steps[: failure.number - 1]
@@ -173,12 +178,14 @@ class _Check:
                     announce("reading and writing while it runs"),
                 )
             )
-            queued = queue_up(
-                observer,
-                Scene(small.database, tables, small.spares),
-                works,
-                announce("starting it behind an open transaction"),
-            )
+            queued: list[Queue | None] = [None] * len(steps)
+            if with_queue:
+                queued = queue_up(
+                    observer,
+                    Scene(small.database, tables, small.spares),
+                    works,
+                    announce("starting it behind an open transaction"),
+                )
             for number in range(1, ROUNDS + 1):
                 self._progress(f"Measuring the time, round {number} of {ROUNDS}")
                 for sample, runs in ((small, small_runs), (large, large_runs)):
@@ -236,7 +243,7 @@ class _Check:
             problems[number] = failure.message
         tested: list[StepReport] = []
         if len(problems) < len(ways):
-            tested = self._examine(migration, None, rehearsed.small, large)
+            tested = self._examine(migration, None, rehearsed.small, large, with_queue=False)
         found = []
         for number, way in ways.items():
             if number in problems or not way.statements:
@@ -255,10 +262,14 @@ def _replace_steps(
     script: list[tuple[int, Statement]] = []
     for step in steps:
         way = ways.get(step.number)
+        statement = step.statement
         if way and way.statements and step.number not in without:
             script += [(step.number, split(text)[0]) for text in way.statements]
-        elif not step.statement.controls_transaction:
-            script.append((step.number, step.statement))
+        elif [token.keyword for token in statement.tokens[:2]] == ["SET", "LOCAL"]:
+            # It would end with the transaction, and there is none for the whole script.
+            script.append((step.number, split(f"SET {statement.cut(statement.tokens[2:])}")[0]))
+        elif not statement.controls_transaction:
+            script.append((step.number, statement))
     return script
 
 

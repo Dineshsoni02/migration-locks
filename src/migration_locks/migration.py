@@ -43,6 +43,8 @@ class Failure:
     detail: str
     table: str
     column: str
+    kept_until: int  # the statements up to this number stay applied, 0 means none
+    invalid_indexes: tuple[str, ...]  # that exist now, but can't be used
 
 
 class MigrationSession:
@@ -116,6 +118,7 @@ def rehearse(
     """
     session = MigrationSession(connection, in_one_transaction)
     steps: list[Step] = []
+    kept_until = 0
     for number, statement in enumerate(statements, start=1):
         step = Step(number, statement)
         try:
@@ -130,19 +133,26 @@ def rehearse(
             steps.append(step)
             after_each(step)
             session.settle()
+            if not session.is_open:
+                kept_until = number
         except psycopg.Error as error:
             session.undo()
             if step not in steps:
                 steps.append(step)
-            return Migration(tuple(steps), in_one_transaction), _failure(number, error)
+            failure = _failure(connection, number, error, kept_until)
+            return Migration(tuple(steps), in_one_transaction), failure
     try:
         session.finish()
     except psycopg.Error as error:  # such as a deferred constraint
-        return Migration(tuple(steps), in_one_transaction), _failure(len(steps), error)
+        failure = _failure(connection, len(steps), error, kept_until)
+        return Migration(tuple(steps), in_one_transaction), failure
     return Migration(tuple(steps), in_one_transaction), None
 
 
-def _failure(number: int, error: psycopg.Error) -> Failure:
+def _failure(connection: Connection, number: int, error: psycopg.Error, kept_until: int) -> Failure:
+    invalid = connection.execute(
+        "SELECT indexrelid::regclass::text FROM pg_index WHERE NOT indisvalid ORDER BY 1"
+    )
     return Failure(
         number=number,
         sqlstate=error.sqlstate or "",
@@ -150,6 +160,8 @@ def _failure(number: int, error: psycopg.Error) -> Failure:
         detail=error.diag.message_detail or error.diag.message_hint or "",
         table=error.diag.table_name or "",
         column=error.diag.column_name or "",
+        kept_until=kept_until,
+        invalid_indexes=tuple(name for (name,) in invalid),
     )
 
 
